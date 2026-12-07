@@ -1,0 +1,23 @@
+2026-12-03T16:25:43.4530525Z ##[group]Run cargo test -p cargo
+2026-12-03T16:29:38.8785855Z test fix::fix_edition_skips_old_editions ... ok
+2026-12-03T16:29:38.9873156Z test fix::fix_idioms ... ok
+2026-12-03T16:29:39.0740207Z test fix::fix_features ... ok
+2026-12-03T16:29:39.2353023Z test fix::fix_only_once_for_duplicates ... ok
+2026-12-03T16:29:39.2854339Z test fix::fix_in_existing_repo_weird_ignore ... ok
+2026-12-03T16:29:39.4214870Z test fix::fix_overlapping ... ok
+2026-12-03T16:29:39.4575546Z test fix::fix_in_dependency ... ok
+2026-12-03T16:29:39.5075777Z test fix::fix_path_deps ... ok
+2026-12-03T16:29:39.5295469Z test fix::fix_in_rust_src ... ok
+2026-12-03T16:29:39.6175447Z test fix::fix_shared_cross_workspace ... ok
+2026-12-03T16:29:39.6613166Z test fix::fix_tests_with_edition ... ok
+2026-12-03T16:29:39.7213475Z test fix::fix_tests_with_edition_idioms ... ok
+2026-12-03T16:29:39.7827666Z test fix::fix_two_files ... ok
+2026-12-03T16:29:39.9405124Z test fix::fixes_extra_mut ... ok
+2026-12-03T16:29:39.9594150Z test fix::fix_with_common ... ok
+2026-12-03T16:29:40.1243742Z test fix::fix_with_run_cargo_in_proc_macros ... ok
+2026-12-03T16:29:40.1304636Z test fix::fixes_two_missing_ampersands ... ok
+2026-12-03T16:29:40.2149530Z test fix::fix_to_broken_code ... ok
+2026-12-03T16:29:40.3015580Z test fix::idioms_2015_ok ... ok
+2026-12-03T16:29:40.3382249Z test fix::local_paths ... ok
+2026-12-03T16:29:40.3800960Z test fix::migrate_project_to_package ... ok
+2026-12-03T16:29:40.4755896Z test fix::migrate_removes_project ... ok

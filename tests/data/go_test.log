@@ -1,0 +1,18 @@
+2026-12-06T15:15:59.7163837Z ##[group]Run make GO_ONLY=1 SKIP_GOLANGCI_LINT=1
+2026-12-06T15:24:34.5657830Z ok  	github.com/prometheus/prometheus/prompb/io/prometheus/write/v2	1.017s
+2026-12-06T15:24:34.5659143Z ok  	github.com/prometheus/prometheus/prompb/rwcommon	1.018s
+2026-12-06T15:30:47.3594449Z --- FAIL: TestQueryCostMaxDurationResolution (1.55s)
+2026-12-06T15:30:47.3595096Z     --- FAIL: TestQueryCostMaxDurationResolution/no_request_falls_back_to_the_ceiling (0.01s)
+2026-12-06T15:30:47.3595587Z         engine_test.go:3331: 
+2026-12-06T15:30:47.3595948Z             	Error Trace:	/__w/prometheus/prometheus/promql/engine_test.go:3331
+2026-12-06T15:30:47.3596384Z             	Error:      	Received unexpected error:
+2026-12-06T15:30:47.3596712Z             	            	query timed out in query execution
+2026-12-06T15:30:47.3597184Z             	Test:       	TestQueryCostMaxDurationResolution/no_request_falls_back_to_the_ceiling
+2026-12-06T15:30:47.3597608Z FAIL
+2026-12-06T15:30:47.3597860Z FAIL	github.com/prometheus/prometheus/promql	400.148s
+2026-12-06T15:30:47.3598267Z ok  	github.com/prometheus/prometheus/promql/parser	17.238s
+2026-12-06T15:30:47.3598734Z ?   	github.com/prometheus/prometheus/promql/parser/posrange	[no test files]
+2026-12-06T15:30:47.3599221Z ok  	github.com/prometheus/prometheus/promql/promqltest	11.630s
+2026-12-06T15:30:47.3599711Z ?   	github.com/prometheus/prometheus/promql/promqltest/cmd/migrate	[no test files]
+2026-12-06T15:30:47.3600591Z ok  	github.com/prometheus/prometheus/rules	30.532s
+2026-12-06T15:30:47.3601166Z ok  	github.com/prometheus/prometheus/schema	1.036s

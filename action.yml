@@ -1,0 +1,56 @@
+name: CI failure ledger
+description: Labels the failures of a failed workflow run as new, on-default-branch, flaky or infra.
+inputs:
+  token:
+    description: Token with actions read and pull-requests write. Keep the default or use an app token; with a personal token each run posts a new comment.
+    default: ${{ github.token }}
+  days:
+    description: Days of history to backfill when the ledger is empty.
+    default: "14"
+  comment:
+    description: Post or update a comment on the pull request ("true" or "false").
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/ciledger.db
+        key: ciledger-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: ciledger-
+    # Inputs reach the script through env only, never as ${{ }} inside the script text.
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        DAYS: ${{ inputs.days }}
+        COMMENT: ${{ inputs.comment }}
+        DB: ${{ runner.temp }}/ciledger.db
+        REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
+        CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      run: |
+        set -euo pipefail
+        # From the action's own source: `python3 -m` imports from the current directory first, and the
+        # workspace may hold files of the pull request.
+        cd "$GITHUB_ACTION_PATH/src"
+        ledger() { python3 -m ciledger --db "$DB" "$@"; }
+        if [ ! -s "$DB" ]; then
+          # Into another file, so a backfill cut short is not saved as a ledger and the next run backfills again.
+          DB="$DB.part" ledger ingest --repo "$REPO" --days "$DAYS"
+          mv "$DB.part" "$DB"
+        fi
+        ledger ingest --repo "$REPO" --run "$RUN_ID" --days "$DAYS"
+        if [ "$CONCLUSION" = failure ]; then
+          if [ "$COMMENT" = true ]; then
+            ledger report --repo "$REPO" --run "$RUN_ID" --comment >> "$GITHUB_STEP_SUMMARY"
+          else
+            ledger report --repo "$REPO" --run "$RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        fi
+    # shortcut: two runs of this action at the same time each save their own ledger and the later save wins,
+    # so the other's jobs are missing until a backfill; add a merge step if busy repositories show gaps.
+    - if: always()
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/ciledger.db
+        key: ciledger-${{ github.run_id }}-${{ github.run_attempt }}

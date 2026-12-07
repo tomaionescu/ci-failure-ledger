@@ -1,0 +1,27 @@
+2026-12-07T00:06:25.1211978Z ##[group]Run npx playwright install --with-deps
+2026-12-07T00:06:57.2643530Z Downloading Firefox 159.0 (playwright firefox v1572) from https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1572/firefox-ubuntu-24.04.zip
+2026-12-07T00:06:57.6468204Z |                                                                                |   0% of 113.5 MiB
+2026-12-07T00:06:57.7109614Z Error: Download failed: server closed connection. URL: https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1572/firefox-ubuntu-24.04.zip
+2026-12-07T00:06:57.7111448Z     at IncomingMessage.<anonymous> (/home/runner/work/react/react/node_modules/playwright-core/lib/coreBundle.js:34278:24)
+2026-12-07T00:06:57.7112146Z     at IncomingMessage.emit (node:events:514:28)
+2026-12-07T00:07:03.7703048Z ##[group]Run ./scripts/ci/download_devtools_regression_build.js 16.8
+2026-12-07T00:07:03.7703611Z [36;1m./scripts/ci/download_devtools_regression_build.js 16.8[0m
+2026-12-07T00:07:03.7736535Z shell: /usr/bin/bash -e {0}
+2026-12-07T00:07:03.7736813Z env:
+2026-12-07T00:07:03.7737060Z   TZ: /usr/share/zoneinfo/America/Los_Angeles
+2026-12-07T00:07:03.7737402Z   SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
+2026-12-07T00:07:03.7737683Z ##[endgroup]
+2026-12-07T00:07:03.8087115Z node:internal/modules/cjs/loader:1568
+2026-12-07T00:07:03.8087849Z   throw err;
+2026-12-07T00:07:03.8088376Z   ^
+2026-12-07T00:07:03.8088683Z 
+2026-12-07T00:07:03.8089269Z Error: Cannot find module 'child-process-promise'
+2026-12-07T00:07:03.8089701Z Require stack:
+2026-12-07T00:07:03.8090185Z - /home/runner/work/react/react/scripts/ci/download_devtools_regression_build.js
+2026-12-07T00:07:03.8091128Z     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+2026-12-07T00:07:03.8091766Z     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+2026-12-07T00:07:03.8098235Z }
+2026-12-07T00:07:03.8098346Z 
+2026-12-07T00:07:03.8098444Z Node.js v24.22.1
+2026-12-07T00:07:03.8118508Z ##[error]Process completed with exit code 1.
+2026-12-07T00:07:03.8257442Z Post job cleanup.

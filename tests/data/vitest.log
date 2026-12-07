@@ -1,0 +1,28 @@
+2026-12-06T07:00:21.1281070Z ##[group]Run pnpm run test:ci:e2e
+2026-12-06T07:02:49.2221436Z All files |       0 |        0 |       0 |       0 |                   
+2026-12-06T07:02:49.2222159Z ----------|---------|----------|---------|---------|-------------------
+2026-12-06T07:03:21.1559610Z  [31m❯[39m [30m[45m main [49m[39m test/watch/snapshot-review.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 3795[2mms[22m[39m
+2026-12-06T07:03:21.1560547Z [31m   [31m×[31m updates only one inline snapshot[39m[33m 1345[2mms[22m[39m
+2026-12-06T07:03:42.0922617Z Debugger listening on ws://127.0.0.1:43291/09d93147-125e-417c-bc76-77d7e7aa65ed
+2026-12-06T07:03:42.0923171Z For help, see: https://nodejs.org/learn/getting-started/debugging
+2026-12-06T07:03:49.1044040Z Testing types with tsc and vue-tsc is an experimental feature.
+2026-12-06T07:03:49.1044628Z Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+2026-12-06T07:05:38.9141442Z 
+2026-12-06T07:05:38.9142665Z [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+2026-12-06T07:05:38.9142952Z 
+2026-12-06T07:05:38.9147587Z [41m[1m FAIL [22m[49m [30m[45m main [49m[39m test/watch/snapshot-review.test.ts[2m:143[22m[2m > [22mupdates only one inline snapshot
+2026-12-06T07:05:38.9152988Z [31m[1mError[22m: Snapshot `updates only one inline snapshot 1` mismatched[39m
+2026-12-06T07:05:38.9153279Z 
+2026-12-06T07:05:38.9153370Z - Expected
+2026-12-06T07:05:38.9201301Z [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m210 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (213)[39m
+2026-12-06T07:05:38.9213979Z [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1916 passed[39m[22m[2m | [22m[33m35 skipped[39m[2m | [22m[90m1 todo[39m[90m (1953)[39m
+2026-12-06T07:05:38.9216276Z [2mType Errors [22m [2mno errors[22m
+2026-12-06T07:05:38.9217067Z [2m       Seed [22m 276515099318270
+2026-12-06T07:05:38.9218964Z [2m      Cache [22m [33m281 transformed[39m[2m · saved to ../../node_modules/.vitest-cache[22m
+2026-12-06T07:05:38.9220130Z [2m   Start at [22m 07:00:22
+2026-12-06T07:05:38.9227578Z [2m   Duration [22m 316.13s[2m (tests 98%, import 1%)[22m
+2026-12-06T07:05:38.9241437Z 
+2026-12-06T07:05:39.0039566Z [flakiness.io] ⚠ Renamed 12 tests with duplicate names (duplicates: 'rename').
+2026-12-06T07:05:39.0988345Z Exit status 1
+2026-12-06T07:05:39.1407671Z [ELIFECYCLE] Command failed with exit code 1.
+2026-12-06T07:05:39.1674606Z ##[error]Process completed with exit code 1.

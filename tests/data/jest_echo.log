@@ -1,0 +1,42 @@
+##[error]expect(received).toMatch(expected)
+
+Expected pattern: /PASS\s__tests__\/a.test.js/
+Received string:  "FAIL __tests__/b.test.js
+  ● Test suite failed to run·
+    EXPERIMENTAL FEATURE!
+    Your test suite is leaking memory. Please ensure all references are cleaned.·
+    There is a number of things that can leak memory:
+      - Async operations that have not finished (e.g. fs.readFile).
+      - Timers not properly mocked (e.g. setInterval, setTimeout).
+      - Keeping references to the global scope.·
+      at onResult (../../home/runner/work/jest/jest/packages/jest-core/build/index.js:1063:18)
+          at Array.map (<anonymous>)·
+FAIL __tests__/a.test.js
+  ● Test suite failed to run·
+    EXPERIMENTAL FEATURE!
+    Your test suite is leaking memory. Please ensure all references are cleaned.·
+    There is a number of things that can leak memory:
+      - Async operations that have not finished (e.g. fs.readFile).
+      - Timers not properly mocked (e.g. setInterval, setTimeout).
+      - Keeping references to the global scope.·
+      at onResult (../../home/runner/work/jest/jest/packages/jest-core/build/index.js:1063:18)
+          at Array.map (<anonymous>)·
+Test Suites: 2 failed, 2 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        3.199 s
+Ran all test suites."
+    at Object.toMatch (e2e/__tests__/detectLeaksSourceMaps.test.ts:50:18)
+Summary of all failing tests
+ FAIL  e2e/__tests__/detectLeaksSourceMaps.test.ts
+  ● formatting a mapped stack does not retain the environment
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /PASS\s__tests__\/a.test.js/
+    Received string:  "FAIL __tests__/b.test.js
+      ● Test suite failed to run·
+
+Test Suites: 1 failed, 1 skipped, 137 passed, 138 of 139 total
+Tests:       1 failed, 22 skipped, 2138 passed, 2161 total
+##[error]Process completed with exit code 1.

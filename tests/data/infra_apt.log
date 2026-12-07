@@ -1,0 +1,30 @@
+2026-12-06T02:00:54.0749762Z ##[group]Run # Slow downloads from the Azure mirror can exhaust the job timeout.
+2026-12-06T02:01:57.1492117Z Ign:3 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 cpp-13-arm-linux-gnueabihf amd64 13.3.0-6ubuntu2~24.04.1cross1
+2026-12-06T02:01:57.4339779Z Err:2 https://security.ubuntu.com/ubuntu noble-updates/main amd64 gcc-13-arm-linux-gnueabihf-base amd64 13.3.0-6ubuntu2~24.04.1cross1
+2026-12-06T02:01:57.4340844Z   Connection failed [IP: 91.189.92.24 443]
+2026-12-06T02:02:17.6106112Z Ign:4 https://archive.ubuntu.com/ubuntu noble/main amd64 cpp-arm-linux-gnueabihf amd64 4:13.2.0-7ubuntu1
+2026-12-06T02:02:18.2952210Z Get:5 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 binutils-arm-linux-gnueabihf amd64 2.42-4ubuntu2.11 [3552 kB]
+2026-12-06T02:02:19.6332173Z Get:6 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 gcc-13-cross-base all 13.3.0-6ubuntu2~24.04.1cross1 [46.5 kB]
+2026-12-06T02:02:19.7884326Z Get:7 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 gcc-14-cross-base all 14.2.0-4ubuntu2~24.04.1cross1 [46.1 kB]
+2026-12-06T02:02:19.9435466Z Get:8 https://archive.ubuntu.com/ubuntu noble/main amd64 libc6-armhf-cross all 2.39-0ubuntu8cross1 [1320 kB]
+2026-12-06T02:02:20.1369269Z Get:9 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgcc-s1-armhf-cross all 14.2.0-4ubuntu2~24.04.1cross1 [41.6 kB]
+2026-12-06T02:02:20.2917452Z Get:10 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgomp1-armhf-cross all 14.2.0-4ubuntu2~24.04.1cross1 [123 kB]
+2026-12-06T02:02:20.4499124Z Get:11 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libatomic1-armhf-cross all 14.2.0-4ubuntu2~24.04.1cross1 [7612 B]
+2026-12-06T02:02:20.6043202Z Get:12 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libasan8-armhf-cross all 14.2.0-4ubuntu2~24.04.1cross1 [2900 kB]
+2026-12-06T02:02:20.9177329Z Get:13 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libstdc++6-armhf-cross all 14.2.0-4ubuntu2~24.04.1cross1 [664 kB]
+2026-12-06T02:02:21.0850260Z Get:14 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libubsan1-armhf-cross all 14.2.0-4ubuntu2~24.04.1cross1 [1153 kB]
+2026-12-06T02:02:21.2617597Z Get:15 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgcc-13-dev-armhf-cross all 13.3.0-6ubuntu2~24.04.1cross1 [899 kB]
+2026-12-06T02:02:21.4330792Z Get:16 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 gcc-13-arm-linux-gnueabihf amd64 13.3.0-6ubuntu2~24.04.1cross1 [19.6 MB]
+2026-12-06T02:02:22.5742870Z Get:17 https://archive.ubuntu.com/ubuntu noble/main amd64 gcc-arm-linux-gnueabihf amd64 4:13.2.0-7ubuntu1 [1230 B]
+2026-12-06T02:02:22.7293437Z Get:18 https://archive.ubuntu.com/ubuntu noble/main amd64 linux-libc-dev-armhf-cross all 6.8.0-25.25cross1 [1359 kB]
+2026-12-06T02:02:22.9075309Z Get:19 https://archive.ubuntu.com/ubuntu noble/main amd64 libc6-dev-armhf-cross all 2.39-0ubuntu8cross1 [1387 kB]
+2026-12-06T02:02:25.5651655Z Err:3 https://security.ubuntu.com/ubuntu noble-updates/main amd64 cpp-13-arm-linux-gnueabihf amd64 13.3.0-6ubuntu2~24.04.1cross1
+2026-12-06T02:02:25.5652175Z   Connection failed [IP: 91.189.91.81 443]
+2026-12-06T02:02:36.3898873Z Get:4 https://security.ubuntu.com/ubuntu noble/main amd64 cpp-arm-linux-gnueabihf amd64 4:13.2.0-7ubuntu1 [5324 B]
+2026-12-06T02:02:36.3976707Z E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/g/gcc-13-cross/gcc-13-arm-linux-gnueabihf-base_13.3.0-6ubuntu2%7e24.04.1cross1_amd64.deb  Connection failed [IP: 91.189.92.24 443]
+2026-12-06T02:02:36.3978550Z E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/g/gcc-13-cross/cpp-13-arm-linux-gnueabihf_13.3.0-6ubuntu2%7e24.04.1cross1_amd64.deb  Connection failed [IP: 91.189.91.81 443]
+2026-12-06T02:02:36.3979753Z E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
+2026-12-06T02:02:36.3980353Z Fetched 33.1 MB in 1min 20s (411 kB/s)
+2026-12-06T02:02:36.4007521Z ##[error]Process completed with exit code 100.
+2026-12-06T02:02:36.4154818Z Post job cleanup.
+2026-12-06T02:02:36.4806635Z [command]/usr/bin/git version

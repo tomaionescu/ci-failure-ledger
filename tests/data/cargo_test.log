@@ -1,0 +1,29 @@
+2026-12-03T16:25:43.4530525Z ##[group]Run cargo test -p cargo
+2026-12-03T16:29:40.5493211Z test fix::migrate_removes_project_for_script ... FAILED
+2026-12-03T16:33:06.5913758Z failures:
+2026-12-03T16:33:06.5913865Z 
+2026-12-03T16:33:06.5914011Z ---- fix::migrate_removes_project_for_script stdout ----
+2026-12-03T16:33:06.5914572Z running `/home/runner/work/cargo/cargo/target/debug/cargo fix --edition --allow-no-vcs --manifest-path foo.rs`
+2026-12-03T16:33:06.5914988Z 
+2026-12-03T16:33:06.5915248Z thread 'fix::migrate_removes_project_for_script' (60709) panicked at tests/testsuite/fix.rs:2787:10:
+2026-12-03T16:33:06.5915608Z 
+2026-12-03T16:33:06.5916293Z [31m---- expected: tests/testsuite/fix.rs:2779:27[0m
+2026-12-03T16:33:06.5916627Z [32m++++ actual:   stderr[0m
+2026-12-03T16:33:06.5919950Z [2m   1[0m [2m   1[0m [2m|[0m [2m[MIGRATING] foo.rs from 2021 edition to 2024
+2026-12-03T16:33:06.5920617Z [0m[2m   2[0m [2m   2[0m [2m|[0m [2m[FIXED] foo.rs (1 fix)
+2026-12-03T16:33:06.5921105Z [0m[2m   3[0m [2m   3[0m [2m|[0m [2m[CHECKING] foo v0.0.0 ([ROOT]/foo/foo.rs)
+2026-12-03T16:33:06.5921609Z [0m[2m   4[0m [2m   4[0m [2m|[0m [2m[MIGRATING] foo.rs from 2021 edition to 2024
+2026-12-03T16:33:06.5922639Z [0m[2m   5[0m      [31m-[0m [31m[FINISHED] `dev` profile [unoptimized + [0m[4m[31mpartial[0m[31m debuginfo] target(s) in [ELAPSED]s
+2026-12-03T16:33:06.5923492Z [0m     [2m   5[0m [32m+[0m [32m[FINISHED] `dev` profile [unoptimized + [0m[4m[32mfull[0m[32m debuginfo] target(s) in [ELAPSED]s
+2026-12-03T16:33:06.5923991Z [0m
+2026-12-03T16:33:06.5924237Z [2mUpdate with SNAPSHOTS=overwrite[0m
+2026-12-03T16:33:06.5924413Z 
+2026-12-03T16:33:06.5924417Z 
+2026-12-03T16:33:06.5924420Z 
+2026-12-03T16:33:06.5924490Z failures:
+2026-12-03T16:33:06.5924713Z     fix::migrate_removes_project_for_script
+2026-12-03T16:33:06.5924899Z 
+2026-12-03T16:33:06.5925166Z test result: FAILED. 4437 passed; 1 failed; 16 ignored; 0 measured; 0 filtered out; finished in 315.75s
+2026-12-03T16:33:06.5925525Z 
+2026-12-03T16:33:06.5965118Z error: test failed, to rerun pass `-p cargo --test testsuite`
+2026-12-03T16:33:06.6219543Z ##[error]Process completed with exit code 101.

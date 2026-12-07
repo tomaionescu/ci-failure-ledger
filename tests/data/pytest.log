@@ -1,0 +1,25 @@
+2026-12-04T06:34:32.5271001Z 
+2026-12-04T06:34:32.5271174Z ================================== FAILURES ===================================
+2026-12-04T06:34:32.5271379Z ____________________________________ test _____________________________________
+2026-12-04T06:34:32.5271386Z 
+2026-12-04T06:34:32.5271488Z >   def test(): assert 0
+2026-12-04T06:34:32.5271587Z                 ^^^^^^^^
+2026-12-04T06:34:32.5271693Z E   assert 0
+2026-12-04T06:34:32.5271700Z 
+2026-12-04T06:34:32.5271840Z test_dummy_failure.py:1: AssertionError
+2026-12-04T06:34:32.5272027Z =========================== short test summary info ===========================
+2026-12-04T06:34:32.5272190Z FAILED test_dummy_failure.py::test - assert 0
+2026-12-04T06:34:32.5272362Z ============================== 1 failed in 0.07s ==============================
+2026-12-04T06:34:32.5272547Z =========================== short test summary info ===========================
+2026-12-04T06:34:32.5272999Z FAILED test_rewrite_assertions_pytester_plugin.py::test_dummy_failure - Asser...
+2026-12-04T06:34:32.5280988Z [36m[1m=========================== short test summary info ===========================[0m
+2026-12-04T06:34:32.5281938Z [31mFAILED[0m testing/test_assertion.py::[1mTestAssert_reprcompare::test_different_types[0m - AttributeError: 'TerminalWriter' object has no attribute 'fullwidth'
+2026-12-04T06:34:32.5282819Z [31mFAILED[0m testing/test_assertion.py::[1mTestAssert_reprcompare::test_summary[0m - AttributeError: 'TerminalWriter' object has no attribute 'fullwidth'
+2026-12-04T06:34:32.5284004Z [31mFAILED[0m testing/test_assertion.py::[1mTestAssert_reprcompare::test_text_diff[0m - AttributeError: 'TerminalWriter' object has no attribute 'fullwidth'
+2026-12-04T06:34:32.5284919Z [31mFAILED[0m testing/test_assertion.py::[1mTestAssert_reprcompare::test_text_skipping[0m - AttributeError: 'TerminalWriter' object has no attribute 'fullwidth'
+2026-12-04T06:34:32.5285877Z [31mFAILED[0m testing/test_assertion.py::[1mTestAssert_reprcompare::test_text_skipping_trailing[0m - AttributeError: 'TerminalWriter' object has no attribute 'fullwidth'
+2026-12-04T06:34:32.8371416Z [31m= [31m[1m67 failed[0m, [32m4644 passed[0m, [33m147 skipped[0m, [33m13 xfailed[0m, [33m1 xpassed[0m, [33m2 warnings[0m[31m in 375.41s (0:06:15)[0m[31m =[0m
+2026-12-04T06:34:33.4114564Z py311: exit 1 (377.19 seconds) D:\a\pytest\pytest> pytest --junitxml=junit.xml pid=5484
+2026-12-04T06:34:33.4182214Z   py311: FAIL code 1 (390.23=setup[13.05]+cmd[377.19] seconds)
+2026-12-04T06:34:33.4182831Z   evaluation failed :( (390.39 seconds)
+2026-12-04T06:34:33.4766146Z ##[error]Process completed with exit code 1.

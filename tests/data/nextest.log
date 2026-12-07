@@ -1,0 +1,24 @@
+2026-12-02T09:47:26.3330626Z ##[group]Run cargo nextest run --target wasm32-wasip2 --features net,macros,rt,io-util
+2026-12-02T09:48:57.2791833Z [32;1m        PASS[0m [   0.030s] (431/445) [35;1mtokio::tcp_socket[0m [34;1msend_buffer_size[0m
+2026-12-02T09:48:57.2806062Z [32;1m        PASS[0m [   0.031s] (432/445) [35;1mtokio::tcp_stream[0m [34;1mbuffer_not_included_in_future[0m
+2026-12-02T09:48:57.2900337Z [31;1m        FAIL[0m [   0.037s] (433/445) [35;1mtokio::tcp_stream[0m [34;1mpoll_read_ready[0m
+2026-12-02T09:48:57.2901863Z [31;1m [0m [31;1mstdout[0m [31;1m───[0m
+2026-12-02T09:48:57.2902507Z 
+2026-12-02T09:48:57.2902768Z     running 1 test
+2026-12-02T09:48:57.2903264Z     test poll_read_ready ... [0m
+2026-12-02T09:48:57.2903881Z [31;1m [0m [31;1mstderr[0m [31;1m───[0m
+2026-12-02T09:48:57.2904276Z 
+2026-12-02T09:48:57.2904775Z     [0m[31;1mthread 'main' (1) panicked at tokio/tests/tcp_stream.rs:243:5:[0m
+2026-12-02T09:48:57.2905686Z     [31;1mready; value = Ok(())[0m
+2026-12-02T09:48:57.2906376Z     note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-12-02T09:48:57.2907482Z     Error: failed to run main module `/home/runner/work/tokio/tokio/target/wasm32-wasip2/debug/deps/tcp_stream-d5be8ad3b64ca733.wasm`
+2026-12-02T09:48:57.2908300Z 
+2026-12-02T09:48:57.3030685Z [32;1m        PASS[0m [   0.036s] (434/445) [35;1mtokio::tcp_stream[0m [34;1mpoll_write_ready[0m
+2026-12-02T09:48:57.3118453Z [32;1m        PASS[0m [   0.033s] (435/445) [35;1mtokio::tcp_stream[0m [34;1mwrite_closed[0m
+2026-12-02T09:48:57.5140191Z [32;1m        PASS[0m [   0.236s] (436/445) [35;1mtokio::tcp_stream[0m [34;1mtry_read_buf[0m
+2026-12-02T09:48:57.5140968Z ────────────
+2026-12-02T09:48:57.5141735Z [31;1m     Summary[0m [   3.681s] [1m436[0m/[1m445[0m tests run: [1m435[0m [32;1mpassed[0m, [1m1[0m [31;1mfailed[0m, [1m23[0m [33;1mskipped[0m
+2026-12-02T09:48:57.5142791Z [31;1m        FAIL[0m [   0.037s] (433/445) [35;1mtokio::tcp_stream[0m [34;1mpoll_read_ready[0m
+2026-12-02T09:48:57.5143545Z [33;1mwarning[0m: [1m9[0m/[1m445[0m tests were not run due to [33;1mtest failure[0m (run with [1m--no-fail-fast[0m to run all tests, or run with [1m--max-fail[0m)
+2026-12-02T09:48:57.5153962Z [31;1merror[0m: test run failed
+2026-12-02T09:48:57.5180406Z ##[error]Process completed with exit code 100.

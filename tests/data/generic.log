@@ -1,0 +1,7 @@
+2026-12-06T01:21:18.5385557Z ##[group]Run echo "$PR_DESCRIPTION" | ./scripts/check_release_notes.sh
+2026-12-06T01:21:18.5431547Z ##[endgroup]
+2026-12-06T01:21:18.5536679Z Checking the release-notes block in the PR description
+2026-12-06T01:21:18.5575050Z Error: release-notes block empty or not found, see template at https://github.com/prometheus/prometheus/blob/main/.github/PULL_REQUEST_TEMPLATE.md?plain=1
+2026-12-06T01:21:18.5587940Z ##[error]Process completed with exit code 1.
+2026-12-06T01:21:18.5726995Z Post job cleanup.
+2026-12-06T01:21:18.6428938Z [command]/usr/bin/git version

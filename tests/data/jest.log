@@ -1,0 +1,50 @@
+2026-12-07T00:32:17.3868469Z PASS packages/grafana-ui/src/components/DateTimePickers/TimeRangeInput.test.tsx (5.071 s)
+2026-12-07T00:32:18.3204805Z PASS packages/grafana-ui/src/components/Typeahead/PartialHighlighter.test.tsx
+2026-12-07T00:32:18.4558369Z FAIL public/app/core/components/AppChrome/FeatureControl/LazyFeatureControl.test.tsx (6.307 s)
+2026-12-07T00:32:18.4578141Z   ● LazyFeatureControl › LazyFeatureControlButton › loads the button when feature control is accessible
+2026-12-07T00:32:18.4580110Z 
+2026-12-07T00:32:18.4581510Z     Unable to find role="button" and name "Feature control"
+2026-12-07T00:32:18.4581899Z 
+2026-12-07T00:32:18.4582111Z     Ignored nodes: comments, script, style
+2026-12-07T00:32:18.4582686Z     [36m<body>[39m
+2026-12-07T00:32:18.4583047Z       [36m<div />[39m
+2026-12-07T00:32:18.4583426Z     [36m</body>[39m
+2026-12-07T00:32:18.4583615Z 
+2026-12-07T00:32:18.4584498Z     [0m [90m 42 |[39m       renderWithContext([33m<[39m[33mLazyFeatureControlButton[39m [33m/[39m[33m>[39m[33m,[39m { isAccessible[33m:[39m [36mtrue[39m })[33m;[39m
+2026-12-07T00:32:18.4585507Z      [90m 43 |[39m
+2026-12-07T00:32:18.4586791Z     [31m[1m>[22m[39m[90m 44 |[39m       expect([36mawait[39m screen[33m.[39mfindByRole([32m'button'[39m[33m,[39m { name[33m:[39m [32m'Feature control'[39m }))[33m.[39mtoBeInTheDocument()[33m;[39m
+2026-12-07T00:32:57.9775245Z Caused by:
+2026-12-07T00:32:57.9775534Z     Syntax Error
+2026-12-07T00:32:59.0911753Z 
+2026-12-07T00:32:59.0913646Z Summary of all failing tests
+2026-12-07T00:32:59.0914938Z FAIL public/app/core/components/AppChrome/FeatureControl/LazyFeatureControl.test.tsx (6.307 s)
+2026-12-07T00:32:59.0918286Z   ● LazyFeatureControl › LazyFeatureControlButton › loads the button when feature control is accessible
+2026-12-07T00:32:59.0918859Z 
+2026-12-07T00:32:59.0919141Z     Unable to find role="button" and name "Feature control"
+2026-12-07T00:32:59.0919477Z 
+2026-12-07T00:32:59.0919692Z     Ignored nodes: comments, script, style
+2026-12-07T00:32:59.0920159Z     [36m<body>[39m
+2026-12-07T00:32:59.0920542Z       [36m<div />[39m
+2026-12-07T00:32:59.0920916Z     [36m</body>[39m
+2026-12-07T00:32:59.0921111Z 
+2026-12-07T00:32:59.0925927Z     [0m [90m 42 |[39m       renderWithContext([33m<[39m[33mLazyFeatureControlButton[39m [33m/[39m[33m>[39m[33m,[39m { isAccessible[33m:[39m [36mtrue[39m })[33m;[39m
+2026-12-07T00:32:59.0926951Z      [90m 43 |[39m
+2026-12-07T00:32:59.0930765Z     [31m[1m>[22m[39m[90m 44 |[39m       expect([36mawait[39m screen[33m.[39mfindByRole([32m'button'[39m[33m,[39m { name[33m:[39m [32m'Feature control'[39m }))[33m.[39mtoBeInTheDocument()[33m;[39m
+2026-12-07T00:32:59.0932255Z      [90m    |[39m                           [31m[1m^[22m[39m
+2026-12-07T00:32:59.0932752Z      [90m 45 |[39m     })[33m;[39m
+2026-12-07T00:32:59.0933062Z      [90m 46 |[39m   })[33m;[39m
+2026-12-07T00:32:59.0933373Z      [90m 47 |[39m[0m
+2026-12-07T00:32:59.0933568Z 
+2026-12-07T00:32:59.0934816Z       at waitForWrapper (node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/wait-for.js:163:27)
+2026-12-07T00:32:59.0936176Z       at node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+2026-12-07T00:32:59.0937678Z       at Object.findByRole (public/app/core/components/AppChrome/FeatureControl/LazyFeatureControl.test.tsx:44:27)
+2026-12-07T00:32:59.0938236Z 
+2026-12-07T00:32:59.0938425Z 
+2026-12-07T00:32:59.0940496Z Test Suites: 1 failed, 374 passed, 375 total
+2026-12-07T00:32:59.0941128Z Tests:       1 failed, 7 skipped, 5798 passed, 5806 total
+2026-12-07T00:32:59.0941632Z Snapshots:   5 passed, 5 total
+2026-12-07T00:32:59.0942018Z Time:        204.45 s
+2026-12-07T00:32:59.0942365Z Ran all test suites.
+2026-12-07T00:32:59.1294190Z Jest exited with code 1
+2026-12-07T00:32:59.1319501Z [ELIFECYCLE] Command failed with exit code 1.
+2026-12-07T00:32:59.1352011Z ##[error]Process completed with exit code 1.

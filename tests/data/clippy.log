@@ -1,0 +1,26 @@
+2026-12-06T08:12:26.0893136Z ##[group]Run cargo clippy --workspace --all-targets --all-features --locked
+2026-12-06T08:13:00.3855710Z [1m[92m    Checking[0m uv-tool-commands v0.0.105 (D:\uv\crates\uv-tool-commands)
+2026-12-06T08:13:00.4564982Z [1m[92m    Checking[0m uv-workspace-commands v0.0.105 (D:\uv\crates\uv-workspace-commands)
+2026-12-06T08:13:00.7611942Z [1m[92m    Checking[0m uv-project-commands v0.0.105 (D:\uv\crates\uv-project-commands)
+2026-12-06T08:13:09.5093935Z [1m[93mwarning[0m[1m[97m: this function's return value is unnecessary[0m
+2026-12-06T08:13:09.5406253Z     [1m[96m--> [0mcrates\uv\tests\project\edit.rs:2717:1
+2026-12-06T08:13:09.5719244Z      [1m[96m|[0m
+2026-12-06T08:13:09.5877577Z [1m[96m2717[0m [1m[96m|[0m fn add_missing_pyproject_toml() -> Result<()> {
+2026-12-06T08:13:09.7126018Z      [1m[96m|[0m [1m[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-06T08:13:09.7448405Z      [1m[96m|[0m
+2026-12-06T08:13:09.7735736Z      [1m[96m= [0m[1m[97mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unnecessary_wraps
+2026-12-06T08:13:09.7911380Z      [1m[96m= [0m[1m[97mnote[0m: `-W clippy::unnecessary-wraps` implied by `-W clippy::pedantic`
+2026-12-06T08:13:09.9160592Z      [1m[96m= [0m[1m[97mhelp[0m: to override `-W clippy::pedantic` add `#[allow(clippy::unnecessary_wraps)]`
+2026-12-06T08:13:09.9471907Z [1m[96mhelp[0m: remove the return type...
+2026-12-06T08:13:09.9783993Z      [1m[96m|[0m
+2026-12-06T08:13:09.9941940Z [1m[96m2717[0m [91m- [0mfn add_missing_pyproject_toml() -> [91mResult<()>[0m {
+2026-12-06T08:13:10.0003570Z [1m[96m2717[0m [92m+ [0mfn add_missing_pyproject_toml() -> [92m()[0m {
+2026-12-06T08:13:10.0026219Z      [1m[96m|[0m
+2026-12-06T08:13:10.0029402Z [1m[96mhelp[0m: ...and then remove returned values
+2026-12-06T08:13:10.0076639Z      [1m[96m|[0m
+2026-12-06T08:13:10.0085694Z [1m[96m2728[0m [91m- [0m    [91mOk(())[0m
+2026-12-06T08:13:10.0117811Z      [1m[96m|[0m
+2026-12-06T08:13:10.0118820Z 
+2026-12-06T08:13:10.0119827Z [1m[91merror[0m: warnings are denied by `build.warnings` configuration
+2026-12-06T08:13:10.0120300Z [1m[93mwarning[0m: build failed, waiting for other jobs to finish...
+2026-12-06T08:13:12.2622795Z ##[error]Process completed with exit code 1.
