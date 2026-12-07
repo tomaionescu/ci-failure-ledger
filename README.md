@@ -33,7 +33,11 @@ A failure the ledger has not seen is labelled new, and the report says how many 
 
 ## Use the Action
 
-`examples/ci-ledger.yml` is a workflow that runs after your CI workflow completes. Replace the workflow name in `workflows:`, and `COMMIT_SHA` in the `uses:` line with the full SHA of a commit of this repository. The Action restores the ledger from the Actions cache, backfills it when empty, ingests the run, writes the job summary and updates one pull request comment.
+`examples/ci-ledger.yml` is a workflow that runs after your CI workflow completes. Replace the workflow name in `workflows:`, `main` in `branches:` if your default branch has another name, and `COMMIT_SHA` in the `uses:` line with the full SHA of a commit of this repository. The Action restores the ledger from the Actions cache, backfills it when empty and otherwise fetches what failed since it was saved, ingests the run, writes the job summary and updates one pull request comment.
+
+The workflow has two triggers. GitHub gives a `workflow_run` run a cache token that can only restore, so the ledger is saved by the runs of the second trigger, a push to the default branch. Between two pushes each run fetches the newer failures again.
+
+This repository uses the Action on its own tests (`.github/workflows/ledger.yml`). On 2026-12-07 a pull request with a deliberately failing test (#1, closed) got one comment: the failure was labelled new, the comment was updated in place on a rerun, and after a test that failed on its first attempt passed on a rerun, its next failure was labelled flaky. The ledger was saved by a push run (a cache of 1.6 kB) and restored by the next `workflow_run` run, whose two ingest steps made 11 API requests.
 
 ## What was measured
 
@@ -43,7 +47,7 @@ Run the tests:
 uv run --with pytest pytest -q
 ```
 
-Result on 2026-12-07: 121 passed. The tests start a local stub server, so they need permission to bind a local port.
+Result on 2026-12-07: 123 passed. The tests start a local stub server, so they need permission to bind a local port.
 
 The corpus is 111 logs of failed jobs from 21 public repositories, downloaded by `corpus/collect.sh`. The logs are not in the repository, and the script fetches the newest failed runs of the day it is run, so the numbers below cannot be reproduced exactly from the repository alone. The script lists 22 repositories; one gave no log.
 

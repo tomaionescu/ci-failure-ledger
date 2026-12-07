@@ -5,7 +5,7 @@ inputs:
     description: Token with actions read and pull-requests write. Keep the default or use an app token; with a personal token each run posts a new comment.
     default: ${{ github.token }}
   days:
-    description: Days of history to backfill when the ledger is empty.
+    description: Days of history to fetch and keep.
     default: "14"
   comment:
     description: Post or update a comment on the pull request ("true" or "false").
@@ -52,8 +52,8 @@ runs:
             ledger report --repo "$REPO" --run "$RUN_ID" >> "$GITHUB_STEP_SUMMARY"
           fi
         fi
-    # shortcut: two runs of this action at the same time each save their own ledger and the later save wins,
-    # so the other's jobs are missing until a backfill; add a merge step if busy repositories show gaps.
+    # shortcut: two push runs at the same time each save their own ledger and the later save wins; the next run
+    # fetches the other's jobs again. Add a merge step if busy repositories show many refetches.
     # GitHub gives workflow_run runs a cache token that can only restore (since 2026-06-26), so the ledger is
     # saved by the runs of a trusted event: add a push trigger on the default branch, as the example does.
     - if: always() && github.event_name != 'workflow_run'

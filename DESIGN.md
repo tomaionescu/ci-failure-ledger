@@ -23,7 +23,8 @@ storage) from the first day. This design costs nothing to run:
   already has (free for public repositories). There is no server, no database host and no webhook receiver.
 - The ledger is **derived state**. Everything it holds can be rebuilt from the GitHub API (the logs of
   failed jobs of the last N days). It is kept in a SQLite file that the Action saves and restores with
-  the Actions cache. A lost cache costs one backfill (about 200 API requests for 14 days), not data.
+  the Actions cache. Only runs of a trusted event may save a cache (GitHub, since 2026-06-26), so the workflow
+  also runs on a push to the default branch, and that run saves the ledger; `workflow_run` runs only restore it. A lost cache costs a backfill on each run until the next push (about 200 API requests for 14 days), not data.
 - Logs never leave the repository's own runner. Only signatures and short normalised error lines are
   stored. This also removes the largest risk of the hosted plan: holding other companies' raw CI logs,
   which contain leaked credentials.
@@ -59,8 +60,9 @@ storage) from the first day. This design costs nothing to run:
    hidden marker), grouped by label, most useful first: new failures on top, known ones folded.
 8. `cli.py`: `ciledger extract LOG`, `ciledger ingest --repo O/N --days 14`, `ciledger label --repo O/N --run ID`,
    `ciledger report --repo O/N --run ID [--comment]`, `--db PATH`, `--json`.
-9. `action.yml` (composite): restore the cache, backfill if the ledger is empty, ingest the failed run that
-   triggered it (`workflow_run`), write the summary, comment on the pull request, save the cache.
+9. `action.yml` (composite): restore the cache, backfill if the ledger is empty or else fetch what failed since
+   it was saved, ingest the failed run that triggered it (`workflow_run`), write the summary, comment on the pull
+   request; on a push, save the cache.
 
 ## What must be measured, not claimed
 

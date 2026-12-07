@@ -10,20 +10,21 @@ What ciledger cannot tell, and what was not checked.
 - Lint problems with the same message in one file merge into one failure, so line numbers are lost.
 - nextest retries are read as failures even when the test passed on a later try.
 - It looks only at GitHub Actions logs. It looks only at the history in the ledger. When the ledger does not know, the label is new.
-- Flaky means the same signature failed in a job whose other attempt in the same run passed. This has not been seen on real data.
+- Flaky means the same signature failed in a job whose other attempt in the same run passed. It was seen once, on a test written to fail on its first attempt.
 - Runs from forks do not count as flaky evidence. Only push and schedule events count as the default branch.
 - Doc test ids keep their line number, so moving a doc test splits its signature.
 - Secrets are masked by pattern. Some will be missed. Compile and step failures are still hashed from the unredacted first line. A long path that mixes digits and both cases may be masked by mistake.
 - Failures beyond 200 in one job are dropped without being counted in the report.
 - The ledger schema has no migration. A cache saved by an older version would make inserts fail.
-- Two Action runs at the same time can lose each other's ingests.
+- Two push runs at the same time: the later save wins, and the next run fetches the other's jobs again.
 - The run list is capped at 1,000 runs per query, and each log is held in memory whole.
 
 ## What was not checked
 
-- The Action and the example workflow have never run on a real GitHub runner. They were tested only with bash against a local stub of the API.
-- The cache-as-ledger design was not run on GitHub. Backfill after a lost cache, saving, and restoring are untested there.
-- Posting a pull request comment was tested against the stub only.
+- The Action ran on GitHub in this repository only: one day, one pull request, about ten jobs. The labels new and flaky were seen there. The labels on-default-branch and infra were not.
+- A repository with many failed runs was not tried with the Action. Until the next push to the default branch, every run lists the failed runs of the whole window again (one request per failed run) and downloads the logs the saved ledger does not hold.
+- If the cache is evicted (7 days with no run restoring it), every run backfills until the next push to the default branch.
+- Pull requests from forks were not tried.
 - Private repositories were not tried.
 - Real API data did not cover pagination, expired logs or rate limits.
 - Some log shapes were written by hand because the corpus has none: Go panics, go build headers, libtest binary names, nextest retries.
