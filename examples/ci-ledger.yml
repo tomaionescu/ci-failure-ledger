@@ -6,6 +6,9 @@ on:
   workflow_run:
     workflows: [CI] # the names of the workflows to watch
     types: [completed]
+  # A workflow_run run may only restore the cache, so the ledger is brought up to date and saved on each push.
+  push:
+    branches: [main] # your default branch
 
 permissions:
   actions: read
@@ -14,7 +17,7 @@ permissions:
 jobs:
   ledger:
     # Passing reruns are ingested too: their passing attempt is what marks a failure as flaky.
-    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.run_attempt > 1
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.run_attempt > 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

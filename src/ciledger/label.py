@@ -47,5 +47,5 @@ def label_run(db, repo: str, run_id: int) -> list[dict]:
 def history(db, repo: str, today: date | None = None) -> tuple[int, int]:
     """(jobs in the ledger, days back to the oldest of them) for the report's statement of what it looked at."""
     n, oldest = db.execute("SELECT COUNT(*), MIN(started_at) FROM jobs WHERE repo = ?", (repo,)).fetchone()
-    days = ((today or date.today()) - date.fromisoformat(oldest[:10])).days if oldest else 0
+    days = max(1, ((today or date.today()) - date.fromisoformat(oldest[:10])).days) if oldest else 0
     return n, days

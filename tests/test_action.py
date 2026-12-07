@@ -45,11 +45,25 @@ def test_action_backfills_ingests_reports_and_comments(api, tmp_path):
 
 
 def test_action_on_a_passing_rerun_only_ingests(api, tmp_path):
-    ledger.connect(tmp_path / "ciledger.db").close()  # a restored, non-empty ledger: no backfill
+    api.routes[("GET", "/repos/o/n/actions/runs")] = (200, {}, {"workflow_runs": []})
+    ledger.connect(tmp_path / "ciledger.db").close()  # a restored, non-empty ledger
     done, summary = run_action(api, tmp_path, CONCLUSION="success", COMMENT="false")
     assert done.returncode == 0, done.stderr
     assert summary == ""
-    assert not [p for m, p, *_ in api.seen if p.startswith(("/repos/o/n/issues", "/repos/o/n/actions/runs?"))]
+    assert not [p for m, p, *_ in api.seen if p.startswith("/repos/o/n/issues")]
+
+
+def test_action_on_a_push_only_brings_the_ledger_up_to_date(api, tmp_path):
+    api.routes[("GET", "/repos/o/n/actions/runs")] = (200, {}, {"workflow_runs": []})
+    ledger.connect(tmp_path / "ciledger.db").close()
+    done, summary = run_action(api, tmp_path, RUN_ID="", CONCLUSION="")
+    assert done.returncode == 0, done.stderr
+    paths = [p.split("?")[0] for m, p, *_ in api.seen]
+    assert "/repos/o/n/actions/runs" in paths and "/repos/o/n/actions/runs/100" not in paths and summary == ""
+
+
+def test_the_ledger_is_not_saved_from_a_workflow_run():
+    assert "if: always() && github.event_name != 'workflow_run'\n      uses: actions/cache/save@" in (ROOT / "action.yml").read_text()
 
 
 def test_a_module_planted_in_the_workspace_is_not_imported(api, tmp_path):

@@ -38,7 +38,12 @@ runs:
           # Into another file, so a backfill cut short is not saved as a ledger and the next run backfills again.
           DB="$DB.part" ledger ingest --repo "$REPO" --days "$DAYS"
           mv "$DB.part" "$DB"
+        else
+          # What failed since the ledger was last saved; jobs it already holds cost no log download.
+          ledger ingest --repo "$REPO" --days "$DAYS"
         fi
+        # On a push there is no run to report: the ledger is only brought up to date and saved.
+        [ -n "$RUN_ID" ] || exit 0
         ledger ingest --repo "$REPO" --run "$RUN_ID" --days "$DAYS"
         if [ "$CONCLUSION" = failure ]; then
           if [ "$COMMENT" = true ]; then
@@ -49,7 +54,9 @@ runs:
         fi
     # shortcut: two runs of this action at the same time each save their own ledger and the later save wins,
     # so the other's jobs are missing until a backfill; add a merge step if busy repositories show gaps.
-    - if: always()
+    # GitHub gives workflow_run runs a cache token that can only restore (since 2026-06-26), so the ledger is
+    # saved by the runs of a trusted event: add a push trigger on the default branch, as the example does.
+    - if: always() && github.event_name != 'workflow_run'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/ciledger.db

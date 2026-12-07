@@ -76,6 +76,7 @@ def test_history_counts_jobs_and_days():
     add(db, 1, 100, [], started="2026-11-23T08:00:00Z")
     add(db, 2, 101, [], started="2026-12-06T08:00:00Z")
     assert history(db, "o/n", today=date(2026, 12, 7)) == (2, 14)
+    assert history(db, "o/n", today=date(2026, 11, 23))[1] == 1  # never "the last 0 days"
     assert history(db, "other/repo") == (0, 0)
 
 
