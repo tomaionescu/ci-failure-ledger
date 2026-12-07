@@ -1,2 +1,5 @@
-def test_deliberate_failure_to_try_the_action():
-    assert 1 + 1 == 3
+import os
+
+
+def test_fails_on_the_first_attempt_only():
+    assert os.environ.get("GITHUB_RUN_ATTEMPT", "2") != "1"
