@@ -21,7 +21,6 @@ RULES = [
     (re.compile(r"(?:/home/runner/work/_temp|/tmp|/private/var/folders|/var/folders|[A-Za-z]:/Users/[^/\s]+/AppData/Local/Temp|/Users/runner/AppData/Local/Temp)/[^\s'\"`:,)\]]*"), "<tmp>"),
     (ROOT, ""),
     (re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b"), "<ip>"),
-    (re.compile(r"(localhost|\[::1?\]):\d+"), r"\1:<port>"),
     (re.compile(r"\b(line|col|column) \d+\b", re.I), r"\1 <n>"),
     (re.compile(r"\b\d+(?:\.\d+)?\s?(?:ms|µs|us|ns|s|sec|secs|seconds|m|min|minutes|h)\b"), "<dur>"),
     (re.compile(r"\b\d{4,}\b"), "<n>"),

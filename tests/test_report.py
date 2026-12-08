@@ -10,7 +10,7 @@ def row(label="new", sig="s1", job="test", test_id="tests/test_a.py::test_x", me
 
 def test_log_text_cannot_inject_markdown_html_or_mentions():
     hostile = "[click](https://evil.example) <img src=x onerror=alert(1)> @octocat `code` \n# Heading\r\n<!-- x"
-    body = render("o/n", 1, [row(message=hostile, job="@team <b>")], [("@team <b>", False, 1)], (5, 3))
+    body = render("o/n", 1, [row(message=hostile, job="@team <b>")], [("@team <b>", False, 1, 0)], (5, 3))
     assert "@octocat" not in body and "@team" not in body
     for line in body.splitlines():
         assert not line.startswith("#") or line.startswith(("### CI failure ledger", "#### New"))
@@ -28,9 +28,9 @@ def test_code_span_strips_control_and_format_characters():
 
 def test_new_is_open_and_known_labels_are_folded():
     rows = [row(), row("flaky", "s2"), row("on-default-branch", "s3"), row("infra", "s4")]
-    body = render("o/n", 7, rows, [("test", False, 4)], (120, 14))
+    body = render("o/n", 7, rows, [("test", False, 4, 0)], (120, 14))
     assert body.startswith(MARKER)
-    assert "4 distinct failures in 1 failed jobs, 1 new, 1 flaky, 1 on-default-branch, 1 infra." in body
+    assert "4 distinct failures in 1 failed job, 1 new, 1 flaky, 1 on-default-branch, 1 infra." in body
     assert "120 jobs of the last 14 days" in body
     assert body.index("#### New (1)") < body.index("<summary>Flaky") < body.index("<summary>Already failing")
     assert "<summary>Runner or network (1)</summary>" in body
@@ -49,16 +49,39 @@ def test_long_sections_are_cut():
 
 
 def test_jobs_without_a_readable_failure_are_named():
-    body = render("o/n", 7, [], [("build", True, 0), ("lint", False, 0)], (1, 1))
+    body = render("o/n", 7, [], [("build", True, 0, 0), ("lint", False, 0, 0)], (1, 1))
     assert "`build` (log gone), `lint` (no failure found in the log)" in body
 
 
 def test_a_long_report_stays_under_githubs_comment_limit():
     rows = [row(label, f"{label}{i}", job="j" * 100, test_id="t" * 300, message="m" * 300)
             for label in ("new", "flaky", "on-default-branch") for i in range(50)]
-    body = render("o/n", 7, rows, [("j" * 100, False, 150)], (1, 1))
+    body = render("o/n", 7, rows, [("j" * 100, False, 150, 0)], (1, 1))
     assert len(body) < 65_536 and "more" in body
 
 
 def test_a_backtick_in_log_text_cannot_close_the_code_span():
     assert code("a`b ``c") == "`a'b ''c`"
+
+
+def test_counts_of_one_are_singular():
+    body = render("o/n", 7, [row()], [("test", False, 1, 0)], (1, 1))
+    assert "1 distinct failure in 1 failed job, 1 new," in body
+    assert "Labels looked at 1 job of the last 1 day;" in body
+
+
+def test_failures_beyond_the_ledgers_limit_are_reported():
+    body = render("o/n", 7, [row()], [("test", False, 200, 50), ("lint", False, 3, 0)], (1, 1))
+    assert "Failures not stored, beyond the limit per job: `test` (50)." in body and "`lint` (" not in body
+
+
+def test_a_long_list_of_jobs_beyond_the_limit_is_cut_and_counted_in_the_size():
+    rows = [row(label, f"{label}{i}", job="j" * 100, test_id="t" * 300, message="m" * 300)
+            for label in ("new", "flaky", "on-default-branch") for i in range(50)]
+    body = render("o/n", 7, rows, [(f"{'j' * 200} {i}", False, 200, 50) for i in range(SHOWN + 10)], (1, 1))
+    assert body.rstrip().endswith(", and 10 more.") and len(body) < 65_536
+
+
+def test_a_long_list_of_unread_jobs_is_cut():
+    body = render("o/n", 7, [], [(f"job {i}", False, 0, 0) for i in range(SHOWN + 10)], (1, 1))
+    assert body.rstrip().endswith(", and 10 more.") and f"`job {SHOWN}`" not in body

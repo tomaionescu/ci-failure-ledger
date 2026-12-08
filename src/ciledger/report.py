@@ -1,6 +1,6 @@
 """Markdown for the job summary and the pull-request comment."""
 
-MARKER = "<!-- ciledger -->"
+MARKER = "<!-- ciledger -->"  # the comment of each watched workflow carries its id in it: `<!-- ciledger 7 -->`
 SECTIONS = [
     ("new", "New"),
     ("flaky", "Flaky: passed on another attempt of the same job"),
@@ -9,6 +9,10 @@ SECTIONS = [
 ]
 SHOWN = 50  # failures listed per section
 BODY_LIMIT = 60_000  # characters; GitHub rejects a comment over 65536
+
+
+def count(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
 
 
 def code(text) -> str:
@@ -26,7 +30,7 @@ def item(group: list[dict]) -> str:
     return f"- {what} in {code(jobs[0])}{more}"
 
 
-def render(repo: str, run_id: int, rows: list[dict], jobs: list[tuple[str, bool, int]], history: tuple[int, int]) -> str:
+def render(repo: str, run_id: int, rows: list[dict], jobs: list[tuple[str, bool, int, int]], history: tuple[int, int]) -> str:
     by_signature: dict[str, list[dict]] = {}
     for r in rows:
         by_signature.setdefault(r["signature"], []).append(r)
@@ -37,14 +41,18 @@ def render(repo: str, run_id: int, rows: list[dict], jobs: list[tuple[str, bool,
         MARKER,
         "### CI failure ledger",
         "",
-        f"Run {code(run_id)} of {code(repo)}: {len(groups)} distinct failures in {len(jobs)} failed jobs, "
+        f"Run {code(run_id)} of {code(repo)}: {count(len(groups), 'distinct failure')} in {count(len(jobs), 'failed job')}, "
         + ", ".join(f"{counts[key]} {key}" for key, _ in SECTIONS) + ".",
-        f"Labels looked at {n_jobs} jobs of the last {days} days; a failure the ledger has not seen is labelled new.",
+        f"Labels looked at {count(n_jobs, 'job')} of the last {count(days, 'day')}; a failure the ledger has not seen is"
+        " labelled new.",
     ]
-    unread = [f"{code(name)} ({'log gone' if gone else 'no failure found in the log'})" for name, gone, n in jobs if not n]
+    unread = [f"{code(name)} ({'log gone' if gone else 'no failure found in the log'})" for name, gone, n, _ in jobs if not n]
+    cut = [f"{code(name)} ({dropped})" for name, _, _, dropped in jobs if dropped]
     if len(unread) > SHOWN:
         unread = unread[:SHOWN] + [f"and {len(unread) - SHOWN} more"]
-    size = sum(len(line) + 1 for line in out) + sum(len(u) + 2 for u in unread)
+    if len(cut) > SHOWN:
+        cut = cut[:SHOWN] + [f"and {len(cut) - SHOWN} more"]
+    size = sum(len(line) + 1 for line in out) + sum(len(u) + 2 for u in unread + cut) + 200
     for key, title in SECTIONS:
         section = [g for g in groups if g[0]["label"] == key]
         if not section:
@@ -64,6 +72,8 @@ def render(repo: str, run_id: int, rows: list[dict], jobs: list[tuple[str, bool,
             out += ["", f"<details><summary>{title} ({len(section)})</summary>", "", *lines, "", "</details>"]
     if unread:
         out += ["", "Failed jobs without a readable failure: " + ", ".join(unread) + "."]
+    if cut:
+        out += ["", "Failures not stored, beyond the limit per job: " + ", ".join(cut) + "."]
     return "\n".join(out) + "\n"
 
 
@@ -78,9 +88,11 @@ def comment(client, repo: str, run_id: int, body: str) -> int | None:
     if not numbers:
         return None
     number = numbers[0]
+    marker = f"<!-- ciledger {run['workflow_id']} -->"  # one comment per watched workflow
+    body = body.replace(MARKER, marker, 1)
     ours = [
         c for c in client.paged(f"/repos/{repo}/issues/{number}/comments", None)
-        if c["body"].startswith(MARKER) and c["user"]["type"] == "Bot"
+        if c["body"].startswith(marker) and c["user"]["type"] == "Bot"
     ]
     if ours:
         client.send("PATCH", f"/repos/{repo}/issues/comments/{ours[-1]['id']}", {"body": body})

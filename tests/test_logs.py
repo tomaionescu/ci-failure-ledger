@@ -32,3 +32,18 @@ def test_steps_and_error_lines():
     assert names == ["Set up job", "Run actions/checkout@v4", "Run make test", "Post job cleanup"]
     assert steps(lines)[2][1][-1] == "##[error]Process completed with exit code 2."
     assert error_lines(lines) == ["Process completed with exit code 2."]
+
+
+def test_lines_of_gh_run_view_lose_their_job_and_step_columns():
+    raw = "2026-12-04T06:27:40.1000000Z FAILED tests/test_a.py::test_x - assert 0\n"
+    viewed = "test (3.12)\tRun pytest\t\ufeff" + raw
+    assert clean_lines(viewed) == clean_lines(raw) == ["FAILED tests/test_a.py::test_x - assert 0"]
+
+
+def test_a_tab_in_a_raw_line_is_kept():
+    text = "2026-12-04T06:27:40.1000000Z a\tb\t2026-12-04T06:27:40.1000000Z c\n"
+    assert clean_lines(text) == ["a\tb\t2026-12-04T06:27:40.1000000Z c"]
+
+
+def test_colour_codes_written_as_caret_bracket_are_stripped():
+    assert clean_lines("2026-12-08T10:00:00.0000000Z ^[[31mFAILED^[[0m tests/a.py::t - boom\n") == ["FAILED tests/a.py::t - boom"]

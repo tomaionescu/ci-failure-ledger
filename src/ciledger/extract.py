@@ -10,7 +10,7 @@ from .signature import ROOT, signature
 
 
 class Failure(NamedTuple):
-    tool: str  # pytest, cargo, go, jest, vitest, tsc, infra, generic
+    tool: str  # pytest, cargo, go, jest, vitest, tsc, playwright, node-test, infra, generic
     kind: str  # test, compile, lint, infra, step
     test_id: str
     error_type: str
@@ -318,6 +318,39 @@ def tsc(lines: list[str]) -> list[Failure]:
     ]
 
 
+# --- Playwright and node:test, from their closing summaries ---------------------------------------------
+
+PLAYWRIGHT_FAILED = re.compile(r"^\s+\d+ failed$")
+PLAYWRIGHT_TEST = re.compile(r"^\s+\[([^\]]+)\] › (\S+?)(?::\d+:\d+)? › (.+)$")  # matched on rstripped lines
+NODE_TEST_AT = re.compile(r"^test at (\S+?):\d+:\d+$")
+NODE_TEST_FAIL = re.compile(r"^✖ (.+?)(?: \([\d.]+m?s\))?$")
+NODE_TEST_CANCELLED = "'test did not finish before its parent and was cancelled'"  # a consequence of its parent
+
+
+def playwright(lines: list[str]) -> list[Failure]:
+    """The tests listed under `N failed` in Playwright's closing summary; those under `N flaky` passed on a retry."""
+    out = []
+    for i, line in enumerate(lines):
+        if PLAYWRIGHT_FAILED.match(line.rstrip()):
+            for j in range(i + 1, len(lines)):
+                if not (m := PLAYWRIGHT_TEST.match(lines[j].rstrip())):
+                    break
+                out.append(Failure("playwright", "test", f"[{m[1]}] {m[2]} › {m[3]}", "", "", excerpt(lines, j)))
+    return out
+
+
+def node_test(lines: list[str]) -> list[Failure]:
+    """The `test at FILE` / `✖ NAME` pairs after the spec reporter's first `✖ failing tests:` (a job may run several)."""
+    out, start = [], min((i for i, line in enumerate(lines) if line == "✖ failing tests:"), default=len(lines))
+    for i in range(start + 1, len(lines) - 1):
+        if (at := NODE_TEST_AT.match(lines[i])) and (m := NODE_TEST_FAIL.match(lines[i + 1].rstrip())):
+            text = lines[i + 2].strip() if i + 2 < len(lines) else ""
+            if text != NODE_TEST_CANCELLED:
+                error_type, message = split_error(text)
+                out.append(Failure("node-test", "test", f"{at[1]} > {m[1]}", error_type, message, excerpt(lines, i)))
+    return out
+
+
 # --- infra classifier and generic fallback ----------------------------------------------------------------
 
 INFRA = [
@@ -383,6 +416,8 @@ def generic(failed: list[tuple[str, list[str]]]) -> list[Failure]:
 
 def out_of_resources(f: Failure) -> Failure:
     """A test or build that failed because the runner ran out of memory or disk is infra, as DESIGN.md says."""
+    if "Assert" in f.error_type:
+        return f  # a test that checks a message about memory or disk is a code failure
     for category in ("out-of-memory", "disk-full"):
         if INFRA_BY_NAME[category].search(f.message):
             return Failure("infra", "infra", category, "", f.message, f.excerpt)
@@ -395,7 +430,7 @@ def extract(lines: list[str]) -> list[Failure]:
     found = [
         out_of_resources(f) for f in [
             *pytest(lines), *cargo_tests(lines), *cargo_diagnostics(lines), *go(lines),
-            *jest(lines), *vitest(lines), *tsc(lines),
+            *jest(lines), *vitest(lines), *tsc(lines), *playwright(lines), *node_test(lines),
         ]
     ]
     if not found:

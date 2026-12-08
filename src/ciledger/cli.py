@@ -13,7 +13,7 @@ from .extract import extract
 from .github import API, Client, GitHubError
 from .label import history, label_run
 from .logs import clean_lines, read_log
-from .report import comment, render
+from .report import comment, count, render
 from .signature import signature
 
 
@@ -29,15 +29,26 @@ def positive(text: str) -> int:
     return int(text)
 
 
+def on_default_branch(run: dict, default_branch: str) -> int:
+    # Only these events run the default branch's own code; issue_comment, workflow_run and workflow_dispatch
+    # runs also report it as their head branch while they may test a pull request.
+    return int(run["head_branch"] == default_branch and run["event"] in ("push", "schedule"))
+
+
 def job_row(repo: str, run: dict, job: dict, default_branch: str) -> dict:
     return {
         "repo": repo, "run_id": run["id"], "job_id": job["id"], "attempt": job["run_attempt"], "name": job["name"],
         "branch": run["head_branch"], "sha": run["head_sha"], "event": run["event"], "conclusion": job["conclusion"],
-        # Only these events run the default branch's own code; issue_comment, workflow_run and workflow_dispatch
-        # runs also report it as their head branch while they may test a pull request.
-        "is_default_branch": int(run["head_branch"] == default_branch and run["event"] in ("push", "schedule")),
-        "started_at": job["started_at"],
-        "fork": int((run.get("head_repository") or {}).get("full_name") != repo),
+        "is_default_branch": on_default_branch(run, default_branch), "started_at": job["started_at"],
+        "fork": int((run.get("head_repository") or {}).get("full_name") != repo), "workflow_id": run["workflow_id"],
+    }
+
+
+def run_row(repo: str, run: dict, default_branch: str) -> dict:
+    return {
+        "repo": repo, "run_id": run["id"], "attempt": run["run_attempt"], "workflow_id": run["workflow_id"],
+        "conclusion": run["conclusion"], "is_default_branch": on_default_branch(run, default_branch),
+        "started_at": run["run_started_at"],
     }
 
 
@@ -50,6 +61,11 @@ def ingest(client: Client, db, repo: str, days: int, run_id: int | None, max_run
     else:
         # shortcut: GitHub returns at most 1000 runs for a filtered list; page by date ranges if a repository has more.
         listed = client.paged(f"/repos/{repo}/actions/runs", "workflow_runs", status="completed", created=f">={since}")
+        listed = [r for r in listed if not ledger.has_run(db, r["id"], r["run_attempt"])]
+        for run in listed:
+            if run["conclusion"] == "success" and run["run_attempt"] == 1 and on_default_branch(run, default_branch):
+                # Every job of it passed, so the run alone shows the default branch passing; its jobs are not fetched.
+                ledger.add_run(db, run_row(repo, run, default_branch))
         # Reruns are kept even when they passed: their passing attempts are what makes a failure flaky.
         runs = [r for r in listed if r["conclusion"] == "failure" or r["run_attempt"] > 1][:max_runs]
     added = failed = gone = 0
@@ -65,8 +81,10 @@ def ingest(client: Client, db, repo: str, days: int, run_id: int | None, max_run
                 failed += 1
                 gone += log_gone
             added += ledger.add_job(db, job_row(repo, run, job, default_branch), failures, log_gone)
-    print(f"{len(runs)} runs, {added} jobs added, {failed} failed, {gone} logs gone, {client.requests} API requests",
-          file=sys.stderr)
+        if run["status"] == "completed":  # the jobs of a finished run are final: it is not fetched again
+            ledger.add_run(db, run_row(repo, run, default_branch))
+    print(f"{count(len(runs), 'run')}, {count(added, 'job')} added, {failed} failed, {count(gone, 'log')} gone, "
+          f"{count(client.requests, 'API request')}", file=sys.stderr)
 
 
 def main(argv=None) -> int:
@@ -101,6 +119,14 @@ def main(argv=None) -> int:
         db = ledger.connect(args.db)
         # GITHUB_API_URL is set by the runner (it differs on GitHub Enterprise Server).
         client = Client(os.environ.get("GITHUB_API_URL", API))
+        if not client.token and (args.command == "ingest" or getattr(args, "comment", False)):
+            print("ciledger: GITHUB_TOKEN is not set; GitHub allows 60 requests an hour without it", file=sys.stderr)
+        if args.command != "ingest" and not db.execute(
+            "SELECT 1 FROM jobs WHERE repo = ?1 AND run_id = ?2 UNION ALL SELECT 1 FROM runs WHERE repo = ?1 AND run_id = ?2",
+            (args.repo, args.run),
+        ).fetchone():
+            print(f"ciledger: run {args.run} is not in the ledger; run ingest --run {args.run} first", file=sys.stderr)
+            return 2
         if args.command == "ingest":
             ingest(client, db, args.repo, args.days, args.run, args.max_runs)
         elif args.command == "label":
@@ -121,6 +147,9 @@ def main(argv=None) -> int:
         return 0
     except GitHubError as e:
         print(f"ciledger: {e}", file=sys.stderr)
+        return 1
+    except json.JSONDecodeError as e:  # a proxy or a login page answering in place of the API
+        print(f"ciledger: the API sent a reply that is not JSON: {e}", file=sys.stderr)
         return 1
     except (OSError, sqlite3.Error, UnicodeError) as e:
         print(f"ciledger: {e}", file=sys.stderr)

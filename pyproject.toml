@@ -12,6 +12,13 @@ dependencies = []
 [project.scripts]
 ciledger = "ciledger.cli:main"
 
+[project.urls]
+Repository = "https://github.com/tomaionescu/ci-failure-ledger"
+Issues = "https://github.com/tomaionescu/ci-failure-ledger/issues"
+
+[dependency-groups]
+dev = ["pytest"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

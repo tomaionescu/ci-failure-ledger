@@ -53,10 +53,11 @@ def test_other_errors_raise_without_the_token(stub, sleeps):
     assert e.value.status == 500 and TOKEN not in str(e.value)
 
 
-def test_retry_after_is_waited_for(stub, sleeps):
-    stub.routes[("GET", "/x")] = [(429, {"retry-after": "3"}, {}), (200, {}, {"ok": 1})]
+@pytest.mark.parametrize("retry_after, wait", [("3", 3.0), ("Wed, 21 Oct 2026 07:28:00 GMT", 60.0)])
+def test_retry_after_is_waited_for(stub, sleeps, retry_after, wait):
+    stub.routes[("GET", "/x")] = [(429, {"retry-after": retry_after}, {}), (200, {}, {"ok": 1})]
     assert Client(stub.url, TOKEN).get("/x") == {"ok": 1}
-    assert sleeps == [3.0]
+    assert sleeps == [wait]
 
 
 def test_primary_rate_limit_waits_until_reset(stub, sleeps):
@@ -108,3 +109,15 @@ def test_a_429_without_rate_limit_headers_waits_a_minute(stub, sleeps):
     stub.routes[("GET", "/x")] = [(429, {}, {}), (200, {}, {"ok": 1})]
     assert Client(stub.url, TOKEN).get("/x") == {"ok": 1}
     assert sleeps == [60.0]
+
+
+def test_a_body_cut_short_is_retried(stub, sleeps):
+    stub.routes[("GET", "/x")] = [(200, {"content-length": "999999"}, "short"), (200, {}, {"ok": 1})]
+    assert Client(stub.url, TOKEN).get("/x") == {"ok": 1}
+    assert sleeps == [1.0]
+
+
+def test_a_body_always_cut_short_is_a_github_error(stub, sleeps):
+    stub.routes[("GET", "/x")] = (200, {"content-length": "999999"}, "short")
+    with pytest.raises(GitHubError):
+        Client(stub.url, TOKEN).get("/x")

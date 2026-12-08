@@ -1,5 +1,6 @@
 """A small client for the GitHub REST API on urllib: runs, jobs, job logs and pull-request comments."""
 
+import http.client
 import json
 import os
 import re
@@ -73,7 +74,7 @@ class Client:
                 if wait > MAX_WAIT:
                     raise GitHubError(f"{method} {path}: rate limited for {wait:.0f} s", e.code) from None
                 time.sleep(wait)
-            except OSError as e:  # the network, a timeout
+            except (OSError, http.client.HTTPException) as e:  # the network, a timeout, a body cut short
                 if attempt == RETRIES:
                     raise GitHubError(f"{method} {path}: {e}") from None
                 time.sleep(2.0**attempt)

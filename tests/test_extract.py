@@ -317,3 +317,72 @@ def test_a_rate_limit_at_the_end_of_the_failing_step_is_infra():
     lines = ["##[group]Run gh release download", "HTTP 403: API rate limit exceeded for installation ID 1.",
              "##[error]Process completed with exit code 1."]
     assert ids(extract(lines)) == [("infra", "infra", "rate-limit", "")]
+
+
+def test_nextest_retries_with_different_statuses_are_one_failure():
+    lines = [
+        "    TRY 1 TIMEOUT [  60.001s] tokio::tcp_stream poll_read_ready",
+        "    TRY 2 FAIL [   0.101s] tokio::tcp_stream poll_read_ready",
+        "------------",
+        "     Summary [  61.000s] 10 tests run: 9 passed, 1 failed",
+        "        FAIL [   0.101s] tokio::tcp_stream poll_read_ready",
+    ]
+    assert len(extract(lines)) == 1
+
+
+def test_an_assertion_about_memory_or_disk_is_a_test_failure():
+    lines = [
+        "=========================== short test summary info ============================",
+        "FAILED tests/test_alloc.py::test_reports_oom - AssertionError: assert 'disk full' == 'out of memory'",
+        "FAILED tests/test_cache.py::test_full_disk - AssertionError: expected No space left on device",
+        "=========================== 2 failed in 1.00s ===========================",
+    ]
+    assert [(f.tool, f.kind) for f in extract(lines)] == [("pytest", "test"), ("pytest", "test")]
+
+
+def test_playwright_reads_the_failed_list_of_its_closing_summary():
+    lines = [
+        "  1) [chromium] › tests/login.spec.ts:12:5 › Login › shows an error ────────────",
+        "    Error: expect(received).toBe(expected)",
+        "  2 failed",
+        "    [chromium] › tests/login.spec.ts:12:5 › Login › shows an error ",
+        "    [firefox] › tests/cart.spec.ts:40:3 › Cart › adds an item @smoke",
+        "  1 flaky",
+        "    [chromium] › tests/search.spec.ts:8:1 › Search › finds a page",
+        "  30 passed (1.2m)",
+        "##[error]Process completed with exit code 1.",
+    ]
+    assert ids(extract(lines)) == [
+        ("playwright", "test", "[chromium] tests/login.spec.ts › Login › shows an error", ""),
+        ("playwright", "test", "[firefox] tests/cart.spec.ts › Cart › adds an item @smoke", ""),
+    ]
+
+
+def test_node_test_reads_the_failing_tests_list_and_skips_cancelled_subtests():
+    lines = [
+        "✖ parses a date (1.2ms)",  # the same test, printed before the list
+        "✖ failing tests:",
+        "",
+        "test at test/units/parse.test.js:10:3",
+        "✖ parses a date (1.2ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "",
+        "test at test/units/parse.test.js:20:3",
+        "✖ a subtest",
+        "  'test did not finish before its parent and was cancelled'",
+        "##[error]Process completed with exit code 1.",
+    ]
+    found = extract(lines)
+    assert ids(found) == [("node-test", "test", "test/units/parse.test.js > parses a date", "AssertionError")]
+    assert found[0].message == "Expected values to be strictly equal:"
+
+
+def test_node_test_pairs_outside_the_failing_tests_list_are_not_read():
+    lines = ["test at test/a.test.js:1:1", "✖ a test (1ms)", "  Error: boom", "##[error]Process completed with exit code 1."]
+    assert [f.tool for f in extract(lines)] == ["generic"]
+
+
+def test_node_test_reads_the_list_of_every_run_in_the_job():
+    one = ["\u2716 failing tests:", "", "test at a.test.js:1:1", "\u2716 first (1ms)", "  Error: one", ""]
+    two = ["\u2716 failing tests:", "", "test at b.test.js:1:1", "\u2716 second (1ms)", "  Error: two", ""]
+    assert [f.test_id for f in extract(one + two)] == ["a.test.js > first", "b.test.js > second"]

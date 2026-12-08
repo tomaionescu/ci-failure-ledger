@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from ciledger import ledger
-from test_cli import api  # noqa: F401  (the stub API fixture)
+from test_cli import MAIN_RUN, api  # noqa: F401  (the stub API fixture)
 
 ROOT = Path(__file__).parent.parent
 
@@ -35,13 +35,22 @@ def run_action(api, tmp_path, cwd=None, **env):
 
 
 def test_action_backfills_ingests_reports_and_comments(api, tmp_path):
-    api.routes[("GET", "/repos/o/n/actions/runs")] = (200, {}, {"workflow_runs": []})
+    api.routes[("GET", "/repos/o/n/actions/runs")] = (200, {}, {"workflow_runs": [MAIN_RUN]})
     done, summary = run_action(api, tmp_path)
     assert done.returncode == 0, done.stderr
     assert summary.startswith("<!-- ciledger -->") and "5 distinct failures" in summary
     methods = [(m, p.split("?")[0]) for m, p, *_ in api.seen]
     assert ("GET", "/repos/o/n/actions/runs") in methods  # the backfill of an empty ledger
     assert ("POST", "/repos/o/n/issues/5/comments") in methods
+    assert ledger.has_job(ledger.connect(tmp_path / "ciledger.db"), 201, 1)  # the backfill is kept
+
+
+def test_action_without_comment_writes_the_summary_only(api, tmp_path):
+    api.routes[("GET", "/repos/o/n/actions/runs")] = (200, {}, {"workflow_runs": []})
+    done, summary = run_action(api, tmp_path, COMMENT="false")
+    assert done.returncode == 0, done.stderr
+    assert summary.startswith("<!-- ciledger -->")
+    assert not [m for m, *_ in api.seen if m in ("POST", "PATCH")]
 
 
 def test_action_on_a_passing_rerun_only_ingests(api, tmp_path):

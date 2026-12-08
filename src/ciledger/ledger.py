@@ -5,11 +5,19 @@ import sqlite3
 
 from .signature import signature
 
+# Bump on any change to the tables, the extractors or the signatures. The ledger is derived state, so a ledger of
+# another version is dropped and rebuilt from the API, not migrated.
+VERSION = 1
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
     repo TEXT, run_id INTEGER, job_id INTEGER, attempt INTEGER, name TEXT, branch TEXT, sha TEXT,
     event TEXT, conclusion TEXT, is_default_branch INTEGER, started_at TEXT, log_gone INTEGER DEFAULT 0,
-    fork INTEGER, PRIMARY KEY (job_id, attempt)
+    fork INTEGER, workflow_id INTEGER, dropped INTEGER DEFAULT 0, PRIMARY KEY (job_id, attempt)
+);
+-- Run attempts whose jobs are all in the ledger, and passing default-branch runs, whose jobs are not fetched.
+CREATE TABLE IF NOT EXISTS runs (
+    repo TEXT, run_id INTEGER, attempt INTEGER, workflow_id INTEGER, conclusion TEXT, is_default_branch INTEGER,
+    started_at TEXT, PRIMARY KEY (run_id, attempt)
 );
 CREATE TABLE IF NOT EXISTS failures (
     job_id INTEGER, attempt INTEGER, signature TEXT, tool TEXT, kind TEXT, test_id TEXT, error_type TEXT, message TEXT
@@ -51,6 +59,9 @@ def redact(text: str) -> str:
 
 def connect(path) -> sqlite3.Connection:
     db = sqlite3.connect(path)
+    if db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
+        db.executescript(f"DROP TABLE IF EXISTS jobs; DROP TABLE IF EXISTS failures; DROP TABLE IF EXISTS runs;"
+                         f" PRAGMA user_version = {VERSION};")
     db.executescript(SCHEMA)
     return db
 
@@ -64,8 +75,8 @@ def add_job(db, job: dict, failures: list, log_gone: bool = False) -> bool:
     with db:
         cur = db.execute(
             "INSERT OR IGNORE INTO jobs VALUES (:repo, :run_id, :job_id, :attempt, :name, :branch, :sha, :event,"
-            " :conclusion, :is_default_branch, :started_at, :log_gone, :fork)",
-            {**job, "log_gone": int(log_gone)},
+            " :conclusion, :is_default_branch, :started_at, :log_gone, :fork, :workflow_id, :dropped)",
+            {**job, "log_gone": int(log_gone), "dropped": max(0, len(failures) - FAILURE_LIMIT)},
         )
         if cur.rowcount:
             db.executemany(
@@ -80,20 +91,32 @@ def add_job(db, job: dict, failures: list, log_gone: bool = False) -> bool:
     return bool(cur.rowcount)
 
 
+def has_run(db, run_id: int, attempt: int) -> bool:
+    return db.execute("SELECT 1 FROM runs WHERE run_id = ? AND attempt = ?", (run_id, attempt)).fetchone() is not None
+
+
+def add_run(db, run: dict) -> None:
+    with db:
+        db.execute("INSERT OR IGNORE INTO runs VALUES (:repo, :run_id, :attempt, :workflow_id, :conclusion,"
+                   " :is_default_branch, :started_at)", run)
+
+
 def prune(db, repo: str, before: str) -> None:
     """Forget the jobs of a repository that started before a date, so the ledger keeps only its window."""
     with db:
         old = "SELECT job_id, attempt FROM jobs WHERE repo = ? AND started_at < ?"
         db.execute(f"DELETE FROM failures WHERE (job_id, attempt) IN ({old})", (repo, before))
         db.execute("DELETE FROM jobs WHERE repo = ? AND started_at < ?", (repo, before))
+        db.execute("DELETE FROM runs WHERE repo = ? AND started_at < ?", (repo, before))
 
 
-def failed_jobs(db, repo: str, run_id: int) -> list[tuple[str, bool, int]]:
-    """(name, log gone, number of failures) of the failed jobs in the latest attempt of a run."""
+def failed_jobs(db, repo: str, run_id: int) -> list[tuple[str, bool, int, int]]:
+    """(name, log gone, failures stored, failures dropped) of the failed jobs in the latest attempt of a run."""
     return [
-        (name, bool(gone), n)
-        for name, gone, n in db.execute(
-            "SELECT name, log_gone, (SELECT COUNT(*) FROM failures f WHERE f.job_id = j.job_id AND f.attempt = j.attempt)"
+        (name, bool(gone), n, dropped)
+        for name, gone, n, dropped in db.execute(
+            "SELECT name, log_gone, (SELECT COUNT(*) FROM failures f WHERE f.job_id = j.job_id AND f.attempt = j.attempt),"
+            " dropped"
             " FROM jobs j WHERE repo = ? AND run_id = ? AND conclusion = 'failure'"
             " AND attempt = (SELECT MAX(attempt) FROM jobs WHERE run_id = ?) ORDER BY name",
             (repo, run_id, run_id),

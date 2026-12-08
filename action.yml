@@ -39,7 +39,7 @@ runs:
           DB="$DB.part" ledger ingest --repo "$REPO" --days "$DAYS"
           mv "$DB.part" "$DB"
         else
-          # What failed since the ledger was last saved; jobs it already holds cost no log download.
+          # The runs the ledger does not hold yet; runs it holds cost no request. A ledger of another version is rebuilt here.
           ledger ingest --repo "$REPO" --days "$DAYS"
         fi
         # On a push there is no run to report: the ledger is only brought up to date and saved.

@@ -11,10 +11,17 @@ JOIN jobs p ON p.run_id = j.run_id AND p.name = j.name AND p.attempt != j.attemp
 WHERE f.signature = ? AND j.repo = ? AND NOT j.fork AND {UNIQUE.format("j")} AND {UNIQUE.format("p")} LIMIT 1
 """
 # The signature failed in a job of another run on the default branch that started before the labelled job:
-# a later one may be the push of this very pull request after its merge.
+# a later one may be the push of this very pull request after its merge. And the default branch has not passed
+# since, in a job of the same name or a run of the same workflow: if it has, the failure came back, maybe with
+# the pull request.
 ON_DEFAULT_BRANCH = """
 SELECT 1 FROM failures f JOIN jobs j USING (job_id, attempt)
-WHERE f.signature = ? AND j.repo = ? AND j.is_default_branch AND j.run_id != ? AND j.started_at < ? LIMIT 1
+WHERE f.signature = ?1 AND j.repo = ?2 AND j.is_default_branch AND j.run_id != ?3 AND j.started_at < ?4
+AND NOT EXISTS (SELECT 1 FROM jobs q WHERE q.repo = j.repo AND q.is_default_branch AND q.name = j.name AND q.workflow_id = j.workflow_id
+                AND q.conclusion = 'success' AND q.started_at > j.started_at AND q.started_at < ?4)
+AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.repo = j.repo AND r.is_default_branch AND r.workflow_id = j.workflow_id
+                AND r.conclusion = 'success' AND r.started_at > j.started_at AND r.started_at < ?4)
+LIMIT 1
 """
 
 

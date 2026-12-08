@@ -2,8 +2,11 @@
 
 import re
 
-TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?")
-ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+# `gh run view --log` puts `JOB<TAB>STEP<TAB>` and a BOM before it. The lazy `??` tries a bare timestamp first,
+# so a raw line that holds tabs keeps its text.
+TIMESTAMP = re.compile(r"^(?:[^\t]*\t[^\t]*\t\ufeff?)??\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?")
+# gh 2.105 `gh run view --log` writes the escape byte as the two characters `^[`.
+ANSI = re.compile(r"(?:\x1b|\^\[)\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
 # Monorepo runners (turbo, nx) prefix each output line with `package:task: `.
 TASK_PREFIX = re.compile(r"^(?:@?[\w.-]+(?:/[\w.-]+)?|//):[a-z][\w-]*: ")
 

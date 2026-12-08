@@ -6,36 +6,53 @@ It runs as a GitHub Action in your own repository, so there is no server to pay 
 
 ## Status
 
-Version 0.1.0, built on 2026-12-07. It is new: nobody but its author has used it. See LIMITATIONS.md.
+Version 0.1.0, built on 2026-12-07. It is new: nobody but its author has used it. See LIMITATIONS.md. Changes made since 0.1.0 are listed under Unreleased in CHANGELOG.md; they have not run as an Action on GitHub yet.
 
 ## Try it on a log file
 
-The log must be a raw job log as GitHub gives it. The commands below use uv; any Python 3.10 or newer works, and there is no runtime dependency.
+ciledger is not on PyPI. Clone the repository and try it on a log that comes with the tests:
 
 ```
-uv run python -m ciledger extract path/to/job.log
-uv run python -m ciledger extract path/to/job.log --json
+git clone https://github.com/tomaionescu/ci-failure-ledger
+cd ci-failure-ledger
+uv run python -m ciledger extract tests/data/pytest.log
+uv run python -m ciledger extract tests/data/pytest.log --json
 ```
+
+Without uv, any Python 3.10 or newer works, and there is no runtime dependency: `PYTHONPATH=src python3 -m ciledger extract tests/data/pytest.log`.
+
+The log must be the log of one job. Either of these gets one:
+
+```
+gh run view --repo OWNER/NAME --job JOB_ID --log > job.log
+gh api --allow-escape-sequences repos/OWNER/NAME/actions/jobs/JOB_ID/logs > job.log
+```
+
+On 2026-12-08, with gh 2.105.0, both gave the same failures for one job of astral-sh/uv (1 failure) and one of pytest-dev/pytest (67 failures). `gh run view` writes colour codes as the characters `^[[31m`; they are stripped. Without `--allow-escape-sequences`, `gh api` refused the log and wrote an empty file.
 
 ## Try it on a public repository
 
-Set `GITHUB_TOKEN` to a token that can read Actions of the repository. The ledger is the file given by `--db` (default `ciledger.db`).
+Set `GITHUB_TOKEN` to a token that can read Actions of the repository, for example `export GITHUB_TOKEN=$(gh auth token)`. Without a token GitHub allows 60 requests an hour, and ciledger says so. The ledger is the file given by `--db` (default `ciledger.db`). For a first try on a busy repository, keep `--max-runs` small.
 
 ```
-uv run python -m ciledger --db ledger.db ingest --repo OWNER/NAME --days 14
+uv run python -m ciledger --db ledger.db ingest --repo OWNER/NAME --days 14 --max-runs 5
 uv run python -m ciledger --db ledger.db label --repo OWNER/NAME --run RUN_ID
 uv run python -m ciledger --db ledger.db report --repo OWNER/NAME --run RUN_ID
 ```
 
-`ingest` also takes `--run ID` (one run only) and `--max-runs N` (newest first). It prints how many API requests it made. `label` takes `--json`. `report` takes `--comment`, which also posts the report on the pull request of the run. Add `--comment` only when you mean to post.
+`ingest` lists the completed runs of the window. It fetches the jobs of each failed run or rerun that the ledger does not hold yet, and the log of each failed job. A passing run on the default branch is recorded from the run list alone, at no extra request. So it makes 1 request for the repository, 1 per 100 runs listed, 1 per new failed or rerun run (1 more per 100 jobs), and 1 per failed job. It prints how many it made. A second `ingest` with nothing new makes 2 when the window lists at most 100 runs.
+
+`ingest` also takes `--run ID` (one run only) and `--max-runs N` (the newest N runs that are not in the ledger yet). `label` takes `--json`. `report` takes `--comment`, which also posts the report on the pull request of the run. Add `--comment` only when you mean to post. `label` and `report` exit with code 2 when the run is not in the ledger.
 
 A failure the ledger has not seen is labelled new, and the report says how many jobs and days it looked at.
 
 ## Use the Action
 
-`examples/ci-ledger.yml` is a workflow that runs after your CI workflow completes. Replace the workflow name in `workflows:`, `main` in `branches:` if your default branch has another name, and `COMMIT_SHA` in the `uses:` line with the full SHA of a commit of this repository. The Action restores the ledger from the Actions cache, backfills it when empty and otherwise fetches what failed since it was saved, ingests the run, writes the job summary and updates one pull request comment.
+`examples/ci-ledger.yml` is a workflow that runs after your CI workflow completes. Replace the workflow name in `workflows:`, `main` in `branches:` if your default branch has another name, and `COMMIT_SHA` in the `uses:` line with the full SHA of a commit of this repository. The Action restores the ledger from the Actions cache, backfills it when empty and otherwise fetches the runs it does not hold, ingests the run, writes the job summary and updates one pull request comment per watched workflow.
 
-The workflow has two triggers. GitHub gives a `workflow_run` run a cache token that can only restore, so the ledger is saved by the runs of the second trigger, a push to the default branch. Between two pushes each run fetches the newer failures again.
+The workflow has two triggers. GitHub gives a `workflow_run` run a cache token that can only restore, so the ledger is saved by the runs of the second trigger, a push to the default branch. Between two pushes each run fetches the newer failures again. DESIGN.md says why the Action does not use `cache-mode: write` instead.
+
+A ledger saved by another version of ciledger is dropped and rebuilt from the API on the next run.
 
 This repository uses the Action on its own tests (`.github/workflows/ledger.yml`). On 2026-12-07 a pull request with a deliberately failing test (#1, closed) got one comment: the failure was labelled new, the comment was updated in place on a rerun, and after a test that failed on its first attempt passed on a rerun, its next failure was labelled flaky. The ledger was saved by a push run (a cache of 1.6 kB) and restored by the next `workflow_run` run, whose two ingest steps made 11 API requests.
 
@@ -44,20 +61,20 @@ This repository uses the Action on its own tests (`.github/workflows/ledger.yml`
 Run the tests:
 
 ```
-uv run --with pytest pytest -q
+uv run pytest -q
 ```
 
-Result on 2026-12-07: 123 passed. The tests start a local stub server, so they need permission to bind a local port.
+pytest is pinned in `uv.lock` (dev group). Result on 2026-12-08: 169 passed. The tests start a local stub server, so they need permission to bind a local port.
 
 The corpus is 111 logs of failed jobs from 21 public repositories, downloaded by `corpus/collect.sh`. The logs are not in the repository, and the script fetches the newest failed runs of the day it is run, so the numbers below cannot be reproduced exactly from the repository alone. The script lists 22 repositories; one gave no log.
 
-Extraction on the corpus, from `uv run python tools/measure_corpus.py`:
-- 58 logs give at least one failure with a test id or a compile error.
+Extraction on the corpus, from `uv run python tools/measure_corpus.py` (2026-12-08):
+- 63 logs give at least one failure with a test id or a compile error.
 - 9 give an infra failure only.
-- 39 give only the generic fallback.
+- 34 give only the generic fallback.
 - 5 give nothing.
 
-Labelled sample, from `uv run python tools/score_labelled.py` against `corpus/labelled.jsonl`: 41 logs, the first two by file name for each of the 21 repositories (one repository has only one log). The tool found 168 of 179 expected failures (recall 0.94), made 10 false extractions, and got 31 logs fully right. The labels come from one pass of reading each log, with a script copying the long lists of test ids. No second reader checked them.
+Labelled sample, from `uv run python tools/score_labelled.py` against `corpus/labelled.jsonl`: 41 logs, the first two by file name for each of the 21 repositories (one repository has only one log). The tool found 171 of 179 expected failures (recall 0.96), made 6 false extractions, and got 34 logs fully right. Before the Playwright and node:test readers were added it was 168, 10 and 31. The labels come from one pass of reading each log, with a script copying the long lists of test ids. No second reader checked them.
 
 Signature stability, from `uv run python tools/check_signatures.py` (corpus data only):
 - 11 cases of the same failing test or compile error in 2 or more runs: all 11 have equal signatures.
@@ -65,18 +82,22 @@ Signature stability, from `uv run python tools/check_signatures.py` (corpus data
 
 In one run, the 67 pytest failures common to the Windows and Ubuntu jobs have 0 differing signatures. `tools/measure_corpus.py` lists the signatures that appear in logs of different repositories or branches, so a reader can look at them.
 
-Deliberate breaks: 63 one-line changes to the source, run one at a time against the test suite on a copy. The first pass caught 49. Nine tests were added after that and catch 12 of the remaining 14. The last 2 sit in redundant code and cannot be caught through public behaviour. The script for the breaks is not in the project. A second pass of 6 other breaks (labels, secret masking, retries, the Action script) was caught 6 of 6.
+Deliberate breaks: 63 one-line changes to the source, run one at a time against the test suite on a copy. The first pass caught 49. Nine tests were added after that and catch 12 of the remaining 14. Of the last 2, the port rule in `signature.py` was redundant and is deleted (no corpus signature changed), and a test now catches the other. A second pass of 6 other breaks (labels, secret masking, retries, the Action script) was caught 6 of 6. A review on 2026-12-08 found 12 more one-line breaks that the tests missed. One of them cannot change a result on real data, because each attempt of a run lists every job. The tests added since catch the other 11, and 24 one-line breaks of the code added in that change, each run alone on a copy. The script for the breaks is not in the project.
 
-One read-only run on pytest-dev/pytest: `ingest --days 3 --max-runs 4` added 97 jobs (25 failed) with 31 API requests, and `report` printed a summary for two of the failed runs. This was checked by eye, not scored.
+One read-only run on pytest-dev/pytest with 0.1.0: `ingest --days 3 --max-runs 4` added 97 jobs (25 failed) with 31 API requests, and `report` printed a summary for two of the failed runs. This was checked by eye, not scored.
+
+Read-only runs of the Unreleased version against the API on 2026-12-08, from a laptop, not as an Action. On this repository, `ingest --days 14` made 16 requests and the same command right after made 2. On pytest-dev/pytest, `ingest --days 3 --max-runs 4` added 128 jobs (39 failed) with 45 requests and fetched no jobs of passing default-branch runs; run again, it took the one run left in 4 requests. `label` gave new for all 45 failures of the 5 runs with failed jobs.
 
 ## What exists elsewhere
 
-These were not tried. One line each, from their names and public descriptions only.
-- Datadog CI Visibility: a hosted product that tracks CI pipelines and tests.
-- Gitar: a hosted tool aimed at fixing failing CI.
-- Mergify CI Insights: a hosted view of CI health from Mergify.
-- BuildPulse: a hosted service that finds flaky tests.
-- Trunk: a hosted service with flaky test detection.
+Looked up in their public documentation on 2026-12-08. None was tried.
+- Trunk Flaky Tests ingests JUnit XML uploaded with its CLI or the `trunk-io/analytics-uploader` action. It detects and quarantines flaky tests.
+- Datadog Test Optimization collects test results with its own libraries. It tags a failure `is_known_flaky` when the test is already known as flaky on the current or the default branch, the closest match to ciledger's labels.
+- Mergify CI Insights works per job: a job is flaky when it ran more than once on one commit with different results. Its documentation marks it as sunset; test results go to Mergify's Test Engine.
+- BuildPulse finds flaky tests from JUnit XML reports uploaded by its GitHub Action, with keys from a BuildPulse account.
+- Gitar, now a Sonar product, is an agent that reads the diff and CI logs of a pull request and pushes fix commits.
+
+Each of these needs an account with a hosted service, and all but Gitar need uploaded test reports or their own test libraries. ciledger reads the raw job logs, inside the repository's own Action.
 
 ## Licence
 
