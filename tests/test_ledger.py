@@ -155,3 +155,18 @@ XOXB = "xox" + "b-" + "1234567890-abcdefghijkl"
 ])
 def test_redact_masks_other_secret_shapes(text, secret):
     assert secret not in ledger.redact(text)
+
+
+@pytest.mark.parametrize("tables", [["other"], ["jobs", "runs"]])
+def test_a_database_that_is_not_a_ledger_is_left_as_it_is(tmp_path, tables):
+    path = tmp_path / "other.db"
+    other = sqlite3.connect(path)
+    for t in tables:
+        other.execute(f"CREATE TABLE {t} (x)")
+        other.execute(f"INSERT INTO {t} VALUES (1)")
+    other.commit()
+    other.close()
+    with pytest.raises(sqlite3.DatabaseError, match="not a ciledger ledger"):
+        ledger.connect(path)
+    other = sqlite3.connect(path)
+    assert [other.execute(f"SELECT COUNT(*) FROM {t}").fetchone() for t in tables] == [(1,)] * len(tables)

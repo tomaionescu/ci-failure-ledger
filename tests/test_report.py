@@ -1,6 +1,7 @@
 import re
 
-from ciledger.report import MARKER, SHOWN, code, render
+from ciledger.github import Client
+from ciledger.report import MARKER, SHOWN, code, comment, render
 
 
 def row(label="new", sig="s1", job="test", test_id="tests/test_a.py::test_x", message="assert 1 == 2"):
@@ -85,3 +86,11 @@ def test_a_long_list_of_jobs_beyond_the_limit_is_cut_and_counted_in_the_size():
 def test_a_long_list_of_unread_jobs_is_cut():
     body = render("o/n", 7, [], [(f"job {i}", False, 0, 0) for i in range(SHOWN + 10)], (1, 1))
     assert body.rstrip().endswith(", and 10 more.") and f"`job {SHOWN}`" not in body
+
+
+def test_the_pull_request_is_found_whatever_the_case_of_the_repository_name(stub):
+    pr = {"number": 5, "url": "https://api.github.com/repos/o/n/pulls/5"}
+    stub.routes[("GET", "/repos/O/N/actions/runs/1")] = (200, {}, {"pull_requests": [pr], "workflow_id": 9})
+    stub.routes[("GET", "/repos/O/N/issues/5/comments")] = (200, {}, [])
+    stub.routes[("POST", "/repos/O/N/issues/5/comments")] = (201, {}, {})
+    assert comment(Client(stub.url, "t"), "O/N", 1, MARKER) == 5

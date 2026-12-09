@@ -21,11 +21,12 @@ What ciledger cannot tell, and what was not checked.
 - Each watched workflow has its own pull-request comment. A comment written by 0.1.0 is not updated: the next report adds a new one next to it.
 - Two push runs at the same time: the later save wins, and the next run fetches the other's jobs again.
 - The run list is capped at 1,000 runs per query, and each log is held in memory whole.
+- The pull-request comment is updated only by failed runs and reruns. After a later commit passes, it still lists the failures of the run it names.
 
 ## What was not checked
 
 - The Action ran on GitHub in this repository only, with 0.1.0: one day, one pull request, about ten jobs. The labels new and flaky were seen there. The labels on-default-branch and infra were not. The stub-API tests cover all four labels end to end.
-- The Unreleased changes did not run as an Action on GitHub. Their ingest ran against the API from a laptop, on two repositories.
+- The Unreleased changes ran as an Action on GitHub only on one push (2026-12-08); their pull-request report and comment path did not run. Their ingest ran against the API from a laptop, on two repositories.
 - A repository with many failed runs was not tried with the Action. Until the next push to the default branch, every run lists the runs of the window again (one request per 100 runs) and fetches the runs the saved ledger does not hold.
 - If the cache is evicted (7 days with no run restoring it), every run backfills until the next push to the default branch.
 - Pull requests from forks were not tried.
@@ -37,3 +38,4 @@ What ciledger cannot tell, and what was not checked.
 - Signature stability across operating systems was checked on one run only (pytest, Windows and Ubuntu).
 - Reports were not read by anyone but the author.
 - No hosted version exists.
+- The Action needs bash and python3 3.10 or newer on the runner. It ran on ubuntu-latest only.

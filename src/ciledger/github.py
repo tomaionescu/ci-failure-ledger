@@ -107,4 +107,6 @@ class Client:
         except GitHubError as e:
             if e.status in (404, 410):
                 return None
+            if e.status == 403 and not self.token:
+                raise GitHubError(f"{e}: GitHub serves job logs only with a token; set GITHUB_TOKEN", 403) from None
             raise

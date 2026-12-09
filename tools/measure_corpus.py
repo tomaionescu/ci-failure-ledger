@@ -17,6 +17,8 @@ LEVEL = {"test", "compile", "lint"}
 
 
 def main(log_dir: Path) -> None:
+    if not any(log_dir.glob("*.log")):
+        sys.exit(f"{log_dir} has no logs: run corpus/collect.sh first (the numbers in the README came from logs that are not committed)")
     category, per_tool, per_kind = Counter(), Counter(), Counter()
     logs_by_sig, repos_by_sig, branches_by_sig, example = defaultdict(set), defaultdict(set), defaultdict(set), {}
     paths = sorted(log_dir.glob("*.log"))

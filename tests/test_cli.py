@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from ciledger import ledger
-from ciledger.cli import main
+from ciledger.cli import job_row, main
 
 DATA = Path(__file__).parent / "data"
 
@@ -268,3 +268,14 @@ def test_a_missing_token_is_named(api, monkeypatch, capsys):
     assert "GITHUB_TOKEN is not set" in capsys.readouterr().err
     assert main(["report", "--repo", "o/n", "--run", "100", "--comment"]) == 0
     assert "GITHUB_TOKEN is not set" in capsys.readouterr().err
+
+
+def test_a_number_too_large_exits_2(api, capsys):
+    assert main(["label", "--repo", "o/n", "--run", "99999999999999999999"]) == 2
+    assert main(["ingest", "--repo", "o/n", "--days", "1000000"]) == 2
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_the_fork_flag_ignores_the_case_of_the_repository_name():
+    run = {**MAIN_RUN, "head_repository": {"full_name": "pytest-dev/pytest"}}
+    assert job_row("Pytest-Dev/Pytest", run, jobs(200, 201)["jobs"][0], "main")["fork"] == 0

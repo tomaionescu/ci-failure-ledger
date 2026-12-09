@@ -3,7 +3,7 @@
 ## Unreleased
 
 Upgrade notes:
-- The ledger now has a version. A ledger saved by 0.1.0 is dropped on the first run and filled again from the API.
+- The ledger now has a version. A ledger saved by 0.1.0 is dropped on the first run and filled again from the API. A `--db` file that is not a ciledger ledger is left as it is, and the command exits with code 2.
 - Each watched workflow now has its own pull-request comment. A comment written by 0.1.0 is not updated; the next report adds a new comment next to it.
 
 Fixed:
@@ -15,6 +15,9 @@ Fixed:
 - The report says how many failures of a job were not stored beyond the limit of 200.
 - `label` and `report` exit with code 2 for a run that is not in the ledger, instead of printing an empty report.
 - Counts of one are singular in the report and the ingest line.
+- Without `GITHUB_TOKEN`, a job log refused with HTTP 403 now says that GitHub serves job logs only with a token.
+- A run id or `--days` value too large exits with code 2 instead of a traceback.
+- `--repo` given in another case than GitHub's no longer marks every job as from a fork, and still finds the pull request.
 
 Changed:
 - `ingest` records each run whose jobs it holds and does not fetch it again; a rerun is a new attempt and is fetched. Passing default-branch runs are recorded from the run list, at no extra request. `--max-runs` counts runs not yet in the ledger.

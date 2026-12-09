@@ -121,3 +121,10 @@ def test_a_body_always_cut_short_is_a_github_error(stub, sleeps):
     stub.routes[("GET", "/x")] = (200, {"content-length": "999999"}, "short")
     with pytest.raises(GitHubError):
         Client(stub.url, TOKEN).get("/x")
+
+
+def test_a_log_refused_without_a_token_says_that_logs_need_one(stub):
+    stub.routes[("GET", "/repos/o/n/actions/jobs/7/logs")] = (403, {}, {"message": "Must have admin rights to Repository."})
+    with pytest.raises(GitHubError, match="set GITHUB_TOKEN") as e:
+        Client(stub.url, "").log("o/n", 7)
+    assert e.value.status == 403

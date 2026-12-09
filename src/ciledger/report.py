@@ -80,7 +80,7 @@ def render(repo: str, run_id: int, rows: list[dict], jobs: list[tuple[str, bool,
 def comment(client, repo: str, run_id: int, body: str) -> int | None:
     """Create or update the ledger's comment on the run's pull request; the number of the pull request, or None."""
     run = client.get(f"/repos/{repo}/actions/runs/{run_id}")
-    numbers = [p["number"] for p in run["pull_requests"] if f"/repos/{repo}/pulls/" in p["url"]]
+    numbers = [p["number"] for p in run["pull_requests"] if f"/repos/{repo}/pulls/".lower() in p["url"].lower()]
     if not numbers and run.get("head_repository"):
         # A run from a fork lists no pull request; find it by its head branch.
         head = f"{run['head_repository']['owner']['login']}:{run['head_branch']}"

@@ -14,7 +14,10 @@ from ciledger.signature import signature
 
 runs = collections.defaultdict(lambda: collections.defaultdict(set))
 keys = collections.defaultdict(set)
-for path in sorted(Path(sys.argv[1] if len(sys.argv) > 1 else "corpus/logs").glob("*.log")):
+log_dir = Path(sys.argv[1] if len(sys.argv) > 1 else "corpus/logs")
+if not any(log_dir.glob("*.log")):
+    sys.exit(f"{log_dir} has no logs: run corpus/collect.sh first (the numbers in the README came from logs that are not committed)")
+for path in sorted(log_dir.glob("*.log")):
     meta = json.loads(path.with_suffix(".json").read_text())
     for f in extract(read_log(path)):
         keys[signature(f)].add((f.tool, f.kind, f.test_id))

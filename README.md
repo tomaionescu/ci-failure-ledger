@@ -1,12 +1,35 @@
 # ciledger
 
+[![tests](https://github.com/tomaionescu/ci-failure-ledger/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tomaionescu/ci-failure-ledger/actions/workflows/ci.yml)
+
 ciledger reads the log of a failed GitHub Actions job and turns each failure into a stable signature. It then labels each failure as new, on-default-branch, flaky or infra, using a small SQLite ledger of earlier jobs.
+
+- new: the ledger has not seen this signature before.
+- on-default-branch: it failed on the default branch before, and the default branch has not passed since, in a job of the same name or a run of the same workflow.
+- flaky: it failed in a job whose other attempt in the same run passed.
+- infra: the runner or the network failed (lost runner, job timeout or cancellation, out of memory, disk full, network or rate limit).
+
+Example, the comment that 0.1.0 wrote on [pull request #1](https://github.com/tomaionescu/ci-failure-ledger/pull/1):
+
+```markdown
+<!-- ciledger -->
+### CI failure ledger
+
+Run `47858049133` of `tomaionescu/ci-failure-ledger`: 1 distinct failures in 2 failed jobs, 0 new, 1 flaky, 0 on-default-branch, 0 infra.
+Labels looked at 12 jobs of the last 1 days; a failure the ledger has not seen is labelled new.
+
+<details><summary>Flaky: passed on another attempt of the same job (1)</summary>
+
+- `tests/test_try.py::test_fails_on_the_first_attempt_only` `AssertionError` `assert '1' != '1'` in `tests (3.10)` and 1 more job
+
+</details>
+```
 
 It runs as a GitHub Action in your own repository, so there is no server to pay for. The first plan for this project was a hosted service at about EUR 28 a month. The Action costs nothing beyond the Actions minutes the repository already has.
 
 ## Status
 
-Version 0.1.0, built on 2026-12-07. It is new: nobody but its author has used it. See LIMITATIONS.md. Changes made since 0.1.0 are listed under Unreleased in CHANGELOG.md; they have not run as an Action on GitHub yet.
+Version 0.1.0, built on 2026-12-07. It is new: nobody but its author has used it. See [LIMITATIONS.md](LIMITATIONS.md). Changes made since 0.1.0 are listed under Unreleased in [CHANGELOG.md](CHANGELOG.md). As an Action on GitHub, their push path (dropping the 0.1.0 ledger, rebuilding it and saving the cache) ran once on 2026-12-08. Their pull-request report and comment path has not run yet.
 
 ## Try it on a log file
 
@@ -17,6 +40,13 @@ git clone https://github.com/tomaionescu/ci-failure-ledger
 cd ci-failure-ledger
 uv run python -m ciledger extract tests/data/pytest.log
 uv run python -m ciledger extract tests/data/pytest.log --json
+```
+
+The first command prints one line per failure (signature, tool/kind, test id, error type, message); the first two lines for this log:
+
+```
+cc11d9c78ad49b47  pytest/test  testing/test_assertion.py::TestAssert_reprcompare::test_different_types  AttributeError  'TerminalWriter' object has no attribute 'fullwidth'
+b0dc3cb766c81815  pytest/test  testing/test_assertion.py::TestAssert_reprcompare::test_summary  AttributeError  'TerminalWriter' object has no attribute 'fullwidth'
 ```
 
 Without uv, any Python 3.10 or newer works, and there is no runtime dependency: `PYTHONPATH=src python3 -m ciledger extract tests/data/pytest.log`.
@@ -32,13 +62,15 @@ On 2026-12-08, with gh 2.105.0, both gave the same failures for one job of astra
 
 ## Try it on a public repository
 
-Set `GITHUB_TOKEN` to a token that can read Actions of the repository, for example `export GITHUB_TOKEN=$(gh auth token)`. Without a token GitHub allows 60 requests an hour, and ciledger says so. The ledger is the file given by `--db` (default `ciledger.db`). For a first try on a busy repository, keep `--max-runs` small.
+Set `GITHUB_TOKEN` to a token that can read Actions of the repository, for example `export GITHUB_TOKEN=$(gh auth token)`. A token is required: GitHub serves job logs only to signed-in callers, and without one the first log request fails with HTTP 403. The ledger is the file given by `--db` (default `ciledger.db`). For a first try on a busy repository, keep `--max-runs` small.
 
 ```
 uv run python -m ciledger --db ledger.db ingest --repo OWNER/NAME --days 14 --max-runs 5
 uv run python -m ciledger --db ledger.db label --repo OWNER/NAME --run RUN_ID
 uv run python -m ciledger --db ledger.db report --repo OWNER/NAME --run RUN_ID
 ```
+
+To find a RUN_ID: `gh run list --repo OWNER/NAME --status failure --limit 5`.
 
 `ingest` lists the completed runs of the window. It fetches the jobs of each failed run or rerun that the ledger does not hold yet, and the log of each failed job. A passing run on the default branch is recorded from the run list alone, at no extra request. So it makes 1 request for the repository, 1 per 100 runs listed, 1 per new failed or rerun run (1 more per 100 jobs), and 1 per failed job. It prints how many it made. A second `ingest` with nothing new makes 2 when the window lists at most 100 runs.
 
@@ -50,7 +82,7 @@ A failure the ledger has not seen is labelled new, and the report says how many 
 
 `examples/ci-ledger.yml` is a workflow that runs after your CI workflow completes. Replace the workflow name in `workflows:`, `main` in `branches:` if your default branch has another name, and `COMMIT_SHA` in the `uses:` line with the full SHA of a commit of this repository. The Action restores the ledger from the Actions cache, backfills it when empty and otherwise fetches the runs it does not hold, ingests the run, writes the job summary and updates one pull request comment per watched workflow.
 
-The workflow has two triggers. GitHub gives a `workflow_run` run a cache token that can only restore, so the ledger is saved by the runs of the second trigger, a push to the default branch. Between two pushes each run fetches the newer failures again. DESIGN.md says why the Action does not use `cache-mode: write` instead.
+The workflow has two triggers. GitHub gives a `workflow_run` run a cache token that can only restore, so the ledger is saved by the runs of the second trigger, a push to the default branch. Between two pushes each run fetches the newer failures again. [DESIGN.md](DESIGN.md) says why the Action does not use `cache-mode: write` instead.
 
 A ledger saved by another version of ciledger is dropped and rebuilt from the API on the next run.
 
@@ -64,7 +96,9 @@ Run the tests:
 uv run pytest -q
 ```
 
-pytest is pinned in `uv.lock` (dev group). Result on 2026-12-08: 169 passed. The tests start a local stub server, so they need permission to bind a local port.
+Without uv: `pip install pytest`, then `PYTHONPATH=src python3 -m pytest -q`.
+
+pytest is pinned in `uv.lock` (dev group). Result on 2026-12-09: 178 passed. The tests start a local stub server, so they need permission to bind a local port.
 
 The corpus is 111 logs of failed jobs from 21 public repositories, downloaded by `corpus/collect.sh`. The logs are not in the repository, and the script fetches the newest failed runs of the day it is run, so the numbers below cannot be reproduced exactly from the repository alone. The script lists 22 repositories; one gave no log.
 

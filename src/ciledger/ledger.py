@@ -59,7 +59,10 @@ def redact(text: str) -> str:
 
 def connect(path) -> sqlite3.Connection:
     db = sqlite3.connect(path)
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     if db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
+        if tables - {"jobs", "failures", "runs"} or (tables and "failures" not in tables):
+            raise sqlite3.DatabaseError(f"{path} is not a ciledger ledger; it was left as it is")
         db.executescript(f"DROP TABLE IF EXISTS jobs; DROP TABLE IF EXISTS failures; DROP TABLE IF EXISTS runs;"
                          f" PRAGMA user_version = {VERSION};")
     db.executescript(SCHEMA)

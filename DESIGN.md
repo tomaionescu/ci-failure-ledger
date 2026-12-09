@@ -47,9 +47,9 @@ storage) from the first day. This design costs nothing to run:
 2. `extract.py`: turns a log into a list of `Failure(tool, kind, test_id, error_type, message, excerpt)`.
    One failure per failing test, not per job. Extractors, tried in this order, each a small pure function:
    pytest (short test summary `FAILED path::test - Error: msg`, `ERROR path - ...`), cargo test
-   (`test path::name ... FAILED`, `---- name stdout ----`, panics; also `error[E0xxx]` compile errors and
+   (`test path::name ... FAILED`, panics; also `error[E0xxx]` compile errors and
    clippy), go test (`--- FAIL: TestName`, `FAIL\tpackage`, panics, build errors), jest and vitest
-   (`FAIL  path`, `● suite › test`, ` × test`, `AssertionError`), tsc errors, Playwright (the `N failed` list of
+   (`FAIL  path`, `● suite › test`, `AssertionError`), tsc errors, Playwright (the `N failed` list of
    its closing summary) and node:test (the list after `✖ failing tests:`), then generic (`##[error]` lines, last
    `error:` lines, `Process completed with exit code N`). Infra is judged only when no test or compile failure is
    found, on the last 40 lines of each failing step. A test failure whose message shows the runner ran out of memory

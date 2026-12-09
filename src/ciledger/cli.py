@@ -40,7 +40,7 @@ def job_row(repo: str, run: dict, job: dict, default_branch: str) -> dict:
         "repo": repo, "run_id": run["id"], "job_id": job["id"], "attempt": job["run_attempt"], "name": job["name"],
         "branch": run["head_branch"], "sha": run["head_sha"], "event": run["event"], "conclusion": job["conclusion"],
         "is_default_branch": on_default_branch(run, default_branch), "started_at": job["started_at"],
-        "fork": int((run.get("head_repository") or {}).get("full_name") != repo), "workflow_id": run["workflow_id"],
+        "fork": int((run.get("head_repository") or {}).get("full_name", "").lower() != repo.lower()), "workflow_id": run["workflow_id"],
     }
 
 
@@ -120,7 +120,8 @@ def main(argv=None) -> int:
         # GITHUB_API_URL is set by the runner (it differs on GitHub Enterprise Server).
         client = Client(os.environ.get("GITHUB_API_URL", API))
         if not client.token and (args.command == "ingest" or getattr(args, "comment", False)):
-            print("ciledger: GITHUB_TOKEN is not set; GitHub allows 60 requests an hour without it", file=sys.stderr)
+            print("ciledger: GITHUB_TOKEN is not set; GitHub serves job logs and takes pull-request comments only with"
+                  " a token", file=sys.stderr)
         if args.command != "ingest" and not db.execute(
             "SELECT 1 FROM jobs WHERE repo = ?1 AND run_id = ?2 UNION ALL SELECT 1 FROM runs WHERE repo = ?1 AND run_id = ?2",
             (args.repo, args.run),
@@ -151,6 +152,6 @@ def main(argv=None) -> int:
     except json.JSONDecodeError as e:  # a proxy or a login page answering in place of the API
         print(f"ciledger: the API sent a reply that is not JSON: {e}", file=sys.stderr)
         return 1
-    except (OSError, sqlite3.Error, UnicodeError) as e:
+    except (OSError, OverflowError, sqlite3.Error, UnicodeError) as e:
         print(f"ciledger: {e}", file=sys.stderr)
         return 2

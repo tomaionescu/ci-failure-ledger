@@ -46,6 +46,8 @@ def extract(log: Path) -> list[dict]:
 
 
 def main(path: str = "corpus/labelled.jsonl") -> None:
+    if not any((ROOT / "corpus" / "logs").glob("*.log")):
+        sys.exit("corpus/logs has no logs: run corpus/collect.sh first (the numbers in the README came from logs that are not committed)")
     rows = [json.loads(line) for line in (ROOT / path).read_text().splitlines() if line.strip()]
     n_expected = n_found = n_false = n_right = 0
     misses, falses = [], []
